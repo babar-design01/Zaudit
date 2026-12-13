@@ -180,7 +180,7 @@ const sections = [
         <UL
           items={[
             <>
-              <strong>Vercel</strong>: hosts the website and runs the audits, and stores reports and screenshots (Vercel Blob).
+              <strong>Vercel</strong>: hosts the website and runs the audits, and stores reports, screenshots and the messages you send us (Vercel Blob).
             </>,
             <>
               <strong>Anthropic</strong>: its Claude AI model reviews the page and the findings to write parts of the report. It receives the page content and screenshots, not your email address. Under Anthropic’s commercial terms, data sent through its API is not used to train its models.

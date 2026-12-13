@@ -9,8 +9,8 @@
  */
 
 /** Change this whenever either page changes in substance. */
-export const LEGAL_UPDATED = '9 November 2026';
-export const LEGAL_UPDATED_ISO = '2026-11-09';
+export const LEGAL_UPDATED = '13 December 2026';
+export const LEGAL_UPDATED_ISO = '2026-12-13';
 
 export const LEGAL = {
   /** The business named as data controller and contracting party. */

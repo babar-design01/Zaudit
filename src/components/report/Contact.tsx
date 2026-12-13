@@ -15,9 +15,9 @@ const CONTACT_EMAIL = process.env.NEXT_PUBLIC_CONTACT_EMAIL || 'sales@zeeframes.
  * "Talk to our team about these fixes": copy and the trust-badge strip on a
  * quiet panel, the form on white between two dotted glow strips.
  *
- * Submitting posts to /api/contact, which emails the team when the deployment
- * has a mail key. Without one it answers 503 and the browser opens the
- * reader's own mail app with the same message, so the form never dead-ends.
+ * Submitting posts to /api/contact, which keeps the message in the admin's inbox
+ * and emails the team. If it can do neither it answers 503 and the browser opens
+ * the reader's own mail app with the same message, so the form never dead-ends.
  *
  * The same form closes the homepage, where there is no report to talk about and
  * the copy and the message say so.
