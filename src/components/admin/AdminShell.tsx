@@ -7,6 +7,8 @@ const NAV = [
   { href: '/admin', id: 'overview', label: 'Overview', icon: 'M4 13h6V4H4v9Zm0 7h6v-4H4v4Zm10 0h6v-9h-6v9Zm0-16v4h6V4h-6Z' },
   { href: '/admin/audits', id: 'audits', label: 'Audits', icon: 'M5 4h14v16H5V4Zm3 5h8M8 12h8M8 15h5' },
   { href: '/admin/visitors', id: 'visitors', label: 'Visitors', icon: 'M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Zm-6 9c0-3.3 2.7-6 6-6s6 2.7 6 6M16 4.5a3.5 3.5 0 0 1 0 6.5M18 14.5c1.8.8 3 2.6 3 5.5' },
+  { href: '/admin/map', id: 'map', label: 'Map', icon: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18ZM3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3Z' },
+  { href: '/admin/weekly', id: 'weekly', label: 'Weekly audits', icon: 'M4 6h16v14H4V6Zm0 5h16M8 3v4M16 3v4M9 15.5l2 2 4-4' },
   { href: '/admin/plugin', id: 'plugin', label: 'Figma plugin', icon: 'M9 3h3v6H9a3 3 0 1 1 0-6Zm3 0h3a3 3 0 1 1 0 6h-3V3Zm0 6h3a3 3 0 1 1-3 3V9Zm-3 0h3v6H9a3 3 0 1 1 0-6Zm0 6h3v3a3 3 0 1 1-3-3Z' },
 ] as const;
 

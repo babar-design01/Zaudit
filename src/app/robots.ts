@@ -10,7 +10,7 @@ export default function robots(): MetadataRoute.Robots {
     rules: {
       userAgent: '*',
       allow: ['/', '/report/sample'],
-      disallow: ['/api/', '/admin', '/account', '/signin', '/report/', '/design'],
+      disallow: ['/api/', '/admin', '/account', '/signin', '/report/', '/design', '/stop-reports'],
     },
     sitemap: 'https://www.procurveux.com/sitemap.xml',
     host: 'https://www.procurveux.com',

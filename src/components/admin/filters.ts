@@ -11,6 +11,7 @@ export const STATUSES: { id: RunStatus; label: string }[] = [
 export const SOURCES: { id: NonNullable<RunRecord['source']>; label: string }[] = [
   { id: 'site', label: 'Website' },
   { id: 'extension', label: 'Extension' },
+  { id: 'weekly', label: 'Weekly audits' },
 ];
 
 export type Filters = {

@@ -107,6 +107,8 @@ const sections = [
             </>,
           ]}
         />
+        <H3>If you get a weekly audit by email</H3>
+        <P>Someone we work with asked us to audit a website every week and gave us your email address to send the result to. We use it only for that. Every email has a link to stop, which removes your address from that list.</P>
         <H3>If you create an account</H3>
         <P>Your email address, which you sign in with by a link we email to you, and your audit history and plan.</P>
         <H3>Cookies and analytics</H3>
@@ -184,7 +186,7 @@ const sections = [
               <strong>Anthropic</strong>: its Claude AI model reviews the page and the findings to write parts of the report. It receives the page content and screenshots, not your email address. Under Anthropic’s commercial terms, data sent through its API is not used to train its models.
             </>,
             <>
-              <strong>Resend</strong>: sends our emails, such as sign-in links and replies to the contact form.
+              <strong>Resend</strong>: sends our emails, such as sign-in links, replies to the contact form and weekly audit results.
             </>,
             <>
               <strong>Cloudflare</strong>: Turnstile checks the contact form for robots.

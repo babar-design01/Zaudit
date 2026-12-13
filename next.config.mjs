@@ -1,3 +1,5 @@
+const BROWSER = ['./node_modules/@sparticuz/chromium/bin/**', './node_modules/playwright-core/**'];
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   // Server-only packages that must not be bundled: jsdom pulls in optional
@@ -7,10 +9,13 @@ const nextConfig = {
 
   // The browser is 60MB of brotli archives that nothing imports by name, so
   // tracing leaves them out and the function has no Chromium to launch. Only
-  // the audit route needs them. playwright-core is the same story on a smaller
+  // the routes that run an audit need them. playwright-core is the same story on a smaller
   // scale: it reads its own browsers.json at runtime, which tracing misses.
   outputFileTracingIncludes: {
-    '/api/audit': ['./node_modules/@sparticuz/chromium/bin/**', './node_modules/playwright-core/**'],
+    '/api/audit': BROWSER,
+    // The weekly audits: the schedule's own route, and the admin's "Audit now".
+    '/api/cron/weekly/site': BROWSER,
+    '/admin/weekly/run': BROWSER,
   },
 };
 

@@ -41,7 +41,8 @@ export type RunRecord = {
   email: string | null;
   /** A keyed hash of the network address. Null on reports from before the log. */
   visitor: string | null;
-  source: 'site' | 'extension' | null;
+  /** `weekly` is our own scheduled audit, so nobody asked for it. */
+  source: 'site' | 'extension' | 'weekly' | null;
   country: string | null;
   city: string | null;
   browser: string | null;
@@ -216,7 +217,7 @@ async function listBlobRuns(): Promise<{ runs: RunRecord[]; backfilled: boolean 
   return { runs, backfilled };
 }
 
-const NOBODY: Requester = { email: null, visitor: null, source: null, country: null, city: null, browser: null, os: null, device: null };
+export const NOBODY: Requester = { email: null, visitor: null, source: null, country: null, city: null, browser: null, os: null, device: null };
 
 /**
  * Audits from before this log have a report but no record. Each is read once and
@@ -377,7 +378,7 @@ export function summarize(runs: RunRecord[]) {
     bands: tally(scored.map((r) => r.band)),
     // Counted per goal, so a combined audit adds one to each goal it asked for.
     goals: tally(runs.flatMap((r) => r.goal.split(' + '))),
-    sources: tally(runs.map((r) => (r.source === 'extension' ? 'Chrome extension' : r.source === 'site' ? 'Website' : null))),
+    sources: tally(runs.map((r) => (r.source === 'extension' ? 'Chrome extension' : r.source === 'site' ? 'Website' : r.source === 'weekly' ? 'Weekly audits' : null))),
     countries: tally(runs.map((r) => countryName(r.country))),
     topSites: tally(runs.map((r) => hostOf(r.url))),
     reasons: tally(runs.filter((r) => r.status === 'unscored' || r.status === 'failed').map((r) => r.note ?? 'No reason recorded')),

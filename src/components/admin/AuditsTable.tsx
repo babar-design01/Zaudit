@@ -50,7 +50,7 @@ export function AuditsTable({ runs }: { runs: RunRecord[] }) {
             <tr key={`${r.at}-${r.id}`}>
               <td className="nowrap">{whenLabel(r.at)}</td>
               <td className="admin-who">
-                <Who email={r.email} visitor={r.visitor} />
+                {r.source === 'weekly' ? <span className="admin-muted">Weekly audit</span> : <Who email={r.email} visitor={r.visitor} />}
               </td>
               <td title={r.url}>
                 {hostOf(r.url)}
