@@ -391,7 +391,7 @@ const CSV_COLUMNS = [
 ] as const;
 
 /** A spreadsheet runs a cell starting with one of these as a formula, and URLs and errors come from outside. */
-function csvCell(value: unknown): string {
+export function csvCell(value: unknown): string {
   const text = value == null ? '' : String(value);
   const safe = /^[=+\-@\t\r]/.test(text) ? `'${text}` : text;
   return /[",\n\r]/.test(safe) ? `"${safe.replace(/"/g, '""')}"` : safe;

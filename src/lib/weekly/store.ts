@@ -1,5 +1,6 @@
 import { createHmac, timingSafeEqual } from 'node:crypto';
 import type { GoalId } from '@/lib/audit/framework';
+import { PATHNAME_MAX, blobEnabled, names, serverless } from '@/lib/blob-store';
 
 /**
  * The websites audited every week, and how each audit went.
@@ -52,28 +53,8 @@ const DIR = '.data/weekly';
 const SITES = 'weekly/sites/';
 const RUNS = 'weekly/runs/';
 const CLAIMS = 'weekly/claims/';
-const PATHNAME_MAX = 950;
-const PAGES_MAX = 10;
-
-const blobEnabled = () => !!process.env.BLOB_READ_WRITE_TOKEN;
-const serverless = () => !!process.env.VERCEL || !!process.env.AWS_LAMBDA_FUNCTION_NAME;
-/** A serverless host without storage keeps nothing, so it must not pretend to. */
-export const storageReady = () => blobEnabled() || !serverless();
 
 const safeId = (id: string) => /^[a-f0-9]{10}$/.test(id);
-
-async function names(prefix: string): Promise<string[]> {
-  const { list } = await import('@vercel/blob');
-  const out: string[] = [];
-  let cursor: string | undefined;
-  for (let page = 0; page < PAGES_MAX; page += 1) {
-    const found = await list({ prefix, limit: 1000, cursor });
-    out.push(...found.blobs.map((b) => b.pathname));
-    if (!found.hasMore || !found.cursor) break;
-    cursor = found.cursor;
-  }
-  return out;
-}
 
 /* ------------------------------------------------------------------- sites */
 

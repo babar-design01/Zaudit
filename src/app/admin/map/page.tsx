@@ -4,6 +4,7 @@ import { AdminShell } from '@/components/admin/AdminShell';
 import { one, type Asked } from '@/components/admin/filters';
 import { RANGES, inRange, rangeOf, whenLabel } from '@/components/admin/format';
 import { SignIn } from '@/components/admin/SignIn';
+import { Tile } from '@/components/admin/Tile';
 import { WorldMap } from '@/components/admin/WorldMap';
 import { adminEnabled, isAdmin } from '@/lib/admin';
 import { PRODUCTS, placesFrom } from '@/lib/places';
@@ -123,15 +124,5 @@ export default async function MapPage({ searchParams }: { searchParams: Promise<
         )}
       </section>
     </AdminShell>
-  );
-}
-
-function Tile({ label, value, note }: { label: string; value: number; note?: string }) {
-  return (
-    <div className="admin-card admin-tile">
-      <span>{label}</span>
-      <strong>{value}</strong>
-      {note && <small>{note}</small>}
-    </div>
   );
 }

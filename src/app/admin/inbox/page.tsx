@@ -4,10 +4,11 @@ import { AdminShell } from '@/components/admin/AdminShell';
 import { one, type Asked } from '@/components/admin/filters';
 import { whenLabel } from '@/components/admin/format';
 import { SignIn } from '@/components/admin/SignIn';
+import { Tile } from '@/components/admin/Tile';
 import { adminEnabled, isAdmin } from '@/lib/admin';
+import { storageReady } from '@/lib/blob-store';
 import { listInbox, type Kind, type Status, type Summary } from '@/lib/inbox';
 import { mailReady } from '@/lib/mail';
-import { storageReady } from '@/lib/weekly/store';
 
 export const dynamic = 'force-dynamic';
 
@@ -154,14 +155,5 @@ export default async function InboxPage({ searchParams }: { searchParams: Promis
         </nav>
       )}
     </AdminShell>
-  );
-}
-
-function Tile({ label, value }: { label: string; value: number }) {
-  return (
-    <div className="admin-card admin-tile">
-      <span>{label}</span>
-      <strong>{value}</strong>
-    </div>
   );
 }

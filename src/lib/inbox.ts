@@ -1,4 +1,5 @@
 import { randomBytes } from 'node:crypto';
+import { PATHNAME_MAX, blobEnabled, names, serverless } from '@/lib/blob-store';
 import { PLAN_CHOICES } from '@/lib/plan-request';
 
 /**
@@ -34,13 +35,8 @@ export type Summary = { id: string; at: number; kind: Kind; name: string; email:
 const DIR = '.data/inbox';
 const MESSAGES = 'inbox/messages/';
 const STATES = 'inbox/states/';
-const PATHNAME_MAX = 950;
-const PAGES_MAX = 10;
 /** How long the side menu's count is reused, since every admin page shows it. */
 const COUNT_TTL_MS = 60_000;
-
-const blobEnabled = () => !!process.env.BLOB_READ_WRITE_TOKEN;
-const serverless = () => !!process.env.VERCEL || !!process.env.AWS_LAMBDA_FUNCTION_NAME;
 
 export const safeId = (id: string) => /^\d{13}-[a-f0-9]{10}$/.test(id);
 export const kindOf = (m: Pick<Sent, 'plan' | 'report'>): Kind => (m.plan ? 'plan' : m.report ? 'report' : 'message');
@@ -114,19 +110,6 @@ export function summariesFrom(pathnames: string[]): Summary[] {
     .flatMap((name) => readName(name) ?? [])
     .map((s) => ({ ...s, status: marks.get(s.id)?.status ?? 'open' }))
     .sort((a, b) => b.at - a.at);
-}
-
-async function names(prefix: string): Promise<string[]> {
-  const { list } = await import('@vercel/blob');
-  const out: string[] = [];
-  let cursor: string | undefined;
-  for (let page = 0; page < PAGES_MAX; page += 1) {
-    const found = await list({ prefix, limit: 1000, cursor });
-    out.push(...found.blobs.map((b) => b.pathname));
-    if (!found.hasMore || !found.cursor) break;
-    cursor = found.cursor;
-  }
-  return out;
 }
 
 async function filesIn(dir: string): Promise<string[]> {

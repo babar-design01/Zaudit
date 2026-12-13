@@ -1,5 +1,5 @@
 import type { CSSProperties } from 'react';
-import type { Cover, CoverBars } from '@/content/blog';
+import type { Cover, CoverArt, CoverBars } from '@/content/blog';
 import { NEW_MOTIFS } from '@/content/posts';
 
 /**
@@ -99,8 +99,24 @@ const BARS: Partial<Record<Cover, CoverBars>> = {
   },
 };
 
-function Motif({ cover }: { cover: Cover }) {
-  const bars = BARS[cover];
+/** The article's first sections, numbered: the cover of an article with no headline figure. */
+function Sections({ title, lines }: { title: string; lines: string[] }) {
+  return (
+    <div style={{ ...card, padding: '16px 18px', display: 'flex', flexDirection: 'column', gap: '12px', width: '232px', boxSizing: 'border-box' }}>
+      <span style={{ ...tiny, color: '#3A3D44', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{title}</span>
+      {lines.map((line, i) => (
+        <span key={i} style={{ display: 'flex', alignItems: 'center', gap: '8px', font: '500 11px/16px var(--font-sans)', color: '#3A3D44' }}>
+          <span style={{ ...tiny, flexShrink: 0, width: '18px', height: '18px', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', borderRadius: '4px', background: i ? '#E8F0FE' : 'var(--blue)', color: i ? 'var(--accent-fg)' : '#FFFFFF' }}>{i + 1}</span>
+          <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{line}</span>
+        </span>
+      ))}
+    </div>
+  );
+}
+
+function Motif({ cover, art }: { cover: Cover; art?: CoverArt }) {
+  if (art && 'lines' in art) return <Sections {...art} />;
+  const bars = art ?? BARS[cover];
   if (bars) {
     return (
       <div style={{ ...card, padding: '16px 18px', display: 'flex', flexDirection: 'column', gap: '12px', width: '232px' }}>
@@ -109,8 +125,8 @@ function Motif({ cover }: { cover: Cover }) {
           <span style={{ ...tiny, color: 'var(--accent-fg)', background: '#E8F0FE', padding: '2px 6px', borderRadius: '2px', whiteSpace: 'nowrap' }}>{bars.chip}</span>
         </span>
         <span style={{ display: 'flex', flexDirection: 'column', gap: '9px' }}>
-          {bars.rows.map((r) => (
-            <span key={r.label} style={{ display: 'grid', gridTemplateColumns: '64px 1fr 38px', alignItems: 'center', gap: '8px', font: '500 10px/14px var(--font-sans)', color: '#3A3D44' }}>
+          {bars.rows.map((r, i) => (
+            <span key={i} style={{ display: 'grid', gridTemplateColumns: '64px 1fr 38px', alignItems: 'center', gap: '8px', font: '500 10px/14px var(--font-sans)', color: '#3A3D44' }}>
               {r.label}
               <span style={{ height: '8px', borderRadius: '3px', background: '#EEF1F7' }}>
                 <span style={{ display: 'block', height: '100%', width: `${r.share}%`, borderRadius: '3px', background: r.strong ? 'var(--blue)' : '#A9B3FF' }} />
@@ -172,7 +188,7 @@ function Motif({ cover }: { cover: Cover }) {
   );
 }
 
-export function BlogCover({ cover, style }: { cover: Cover; style?: CSSProperties }) {
+export function BlogCover({ cover, art, style }: { cover: Cover; art?: CoverArt; style?: CSSProperties }) {
   const [a, b, c, d] = LAYOUTS[cover].map(toStyle);
   const blob: CSSProperties = { position: 'absolute', width: '75%', height: '110%', borderRadius: '50%', pointerEvents: 'none' };
   return (
@@ -186,7 +202,7 @@ export function BlogCover({ cover, style }: { cover: Cover; style?: CSSPropertie
       <span style={{ ...blob, ...c, background: 'var(--glow-periwinkle)', filter: 'blur(60px)', opacity: 0.65 }} />
       <span style={{ ...blob, ...d, background: 'var(--glow-white)', filter: 'blur(50px)', opacity: 0.85 }} />
       <div data-blog-motif style={{ position: 'relative' }}>
-        <Motif cover={cover} />
+        <Motif cover={cover} art={art} />
       </div>
     </div>
   );

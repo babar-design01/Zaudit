@@ -8,11 +8,12 @@ import { SignIn } from '@/components/admin/SignIn';
 import { WeeklyForm } from '@/components/admin/WeeklyForm';
 import { adminEnabled, isAdmin } from '@/lib/admin';
 import { GOALS } from '@/lib/audit/framework';
+import { storageReady } from '@/lib/blob-store';
 import { mailReady } from '@/lib/mail';
 import { hostOf } from '@/lib/usage';
 import { movement } from '@/lib/weekly/email';
 import { JOB_HOUR_UTC, WEEKDAYS, ZONE, nextDate } from '@/lib/weekly/schedule';
-import { MAX_EMAILS, listSites, listWeeklyRuns, storageReady, type WeeklyRun, type WeeklySite } from '@/lib/weekly/store';
+import { MAX_EMAILS, listSites, listWeeklyRuns, type WeeklyRun, type WeeklySite } from '@/lib/weekly/store';
 import { deleteSite, pauseSite } from './actions';
 
 export const dynamic = 'force-dynamic';

@@ -1,5 +1,5 @@
-import { POSTS } from '@/content/blog';
 import { LEGAL } from '@/content/legal';
+import { allPosts } from '@/lib/blog/store';
 import { PLANS, priceOf } from '@/lib/plans';
 import { SITE } from '@/lib/page-meta';
 
@@ -11,8 +11,11 @@ import { SITE } from '@/lib/page-meta';
  * Built from the same lists as the pages, so it stays true when they change.
  */
 export const dynamic = 'force-static';
+/** Refreshed when an article is published, and once a day in any case. */
+export const revalidate = 86400;
 
-export function GET() {
+export async function GET() {
+  const posts = await allPosts();
   const plans = PLANS.map((p) => `${p.name} ${priceOf(p)}/month for ${p.auditsPerMonth} audits`).join('; ');
   const body = `# ProCurveUX
 
@@ -45,7 +48,7 @@ Since November 2026, procurveux.com is the home of the ProCurveUX audit tool. It
 
 ## Blog
 
-${POSTS.map((p) => `- [${p.title}](${SITE}/blog/${p.slug}): ${p.description}`).join('\n')}
+${posts.map((p) => `- [${p.title}](${SITE}/blog/${p.slug}): ${p.description}`).join('\n')}
 `;
   return new Response(body, { headers: { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'public, max-age=3600' } });
 }

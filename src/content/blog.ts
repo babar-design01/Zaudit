@@ -1,6 +1,7 @@
 /**
- * The blog: every article, newest first. `/blog` lists them and
- * `/blog/<slug>` renders one, so adding an article is adding an entry here.
+ * The blog: the articles that came with the code, newest first, and the shape
+ * every article has. Those written in the admin are kept in storage, and pages
+ * read both together with `allPosts` from lib/blog/store.
  *
  * A body is a list of blocks rather than HTML, so an article cannot break the
  * page's layout or styles:
@@ -56,6 +57,8 @@ export type Post = {
   author: AuthorId;
   /** The picture drawn on the cover: see components/blog/BlogCover. */
   cover: Cover;
+  /** What the cover draws, for an article written in the admin. Without it, the drawing belongs to `cover`. */
+  art?: CoverArt;
   /** Shown large at the top of /blog. Without one, the newest article is. */
   featured?: boolean;
   body: Block[];
@@ -74,6 +77,9 @@ export type Cover =
 
 /** A cover's picture for an article that has a headline figure: see BARS in components/blog/BlogCover. */
 export type CoverBars = { title: string; chip: string; rows: { label: string; value: string; share: number; strong?: boolean }[] };
+
+/** What a cover draws: a headline figure, or the article's first sections. */
+export type CoverArt = CoverBars | { title: string; lines: string[] };
 
 /** Organisations whose name links to their site wherever an author's role or bio mentions it. */
 export const ORG_LINKS: Record<string, string> = {
@@ -146,7 +152,6 @@ export const AUTHORS = {
 export type AuthorId = keyof typeof AUTHORS;
 
 export const authorOf = (post: Post): Author & { id: AuthorId } => ({ id: post.author, ...AUTHORS[post.author] });
-export const postsBy = (id: AuthorId): Post[] => POSTS.filter((p) => p.author === id);
 
 export const POSTS: Post[] = [
   // The newer articles, one file each in content/posts.
@@ -1225,8 +1230,6 @@ export const POSTS: Post[] = [
   },
 ];
 
-export const postBySlug = (slug: string): Post | undefined => POSTS.find((p) => p.slug === slug);
-
 /** "Nov 6, 2026" (or "November 6, 2026" with 'long'), the same on the server and in every browser. */
 export function formatDate(iso: string, style: 'short' | 'long' = 'short'): string {
   const [y, m, d] = iso.split('-').map(Number);
@@ -1277,7 +1280,7 @@ export function readMinutes(post: Post): number {
 }
 
 /** The article shown large at the top of /blog. */
-export const featuredPost = (): Post => POSTS.find((p) => p.featured) ?? POSTS[0];
+export const featuredPost = (posts: Post[]): Post => posts.find((p) => p.featured) ?? posts[0];
 
 /** Two letters for an author's badge: "ProCurveUX team" gives PX, "Jane Liu" gives JL. */
 export function initials(name: string): string {

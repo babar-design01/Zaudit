@@ -6,7 +6,11 @@ import { ClosingCta } from '@/components/home/ClosingCta';
 import { Eyebrow } from '@/components/site/PageKit';
 import { SiteFooter } from '@/components/site/SiteFooter';
 import { SiteNav } from '@/components/site/SiteNav';
-import { POSTS, featuredPost } from '@/content/blog';
+import { featuredPost } from '@/content/blog';
+import { allPosts } from '@/lib/blog/store';
+
+/** Refreshed when an article is published, and once a day in any case. */
+export const revalidate = 86400;
 
 const DESCRIPTION =
   'Practical UX, design and accessibility fixes you can ship this week, drawn from the checks ProCurveUX runs on every audit.';
@@ -26,9 +30,10 @@ const gutter = 'clamp(16px, 5.56vw, 80px)';
  * then "Latest" with topic filters, and the homepage's own closing section
  * above the footer.
  */
-export default function BlogIndex() {
-  const featured = featuredPost();
-  const latest = POSTS.filter((p) => p.slug !== featured.slug);
+export default async function BlogIndex() {
+  const posts = await allPosts();
+  const featured = featuredPost(posts);
+  const latest = posts.filter((p) => p.slug !== featured.slug);
 
   return (
     <div style={{ minHeight: '100vh', background: 'var(--bg)', color: 'var(--ink)' }}>
@@ -57,7 +62,7 @@ export default function BlogIndex() {
               data-blog-feature
               style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1.1fr) minmax(0, 1fr)', borderRadius: '8px', overflow: 'hidden', background: 'var(--ink)', color: '#FFFFFF', boxShadow: '0 12px 32px rgba(20, 40, 90, 0.1)' }}
             >
-              <BlogCover cover={featured.cover} style={{ minHeight: '400px' }} />
+              <BlogCover cover={featured.cover} art={featured.art} style={{ minHeight: '400px' }} />
               <span style={{ padding: 'clamp(28px, 4vw, 56px)', display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: '20px' }}>
                 <span style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '10px' }}>
                   <span style={{ font: '600 11px/16px var(--font-sans)', letterSpacing: '0.06em', textTransform: 'uppercase', color: '#7FB2FF' }}>Featured</span>

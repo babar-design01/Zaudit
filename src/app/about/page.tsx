@@ -6,7 +6,8 @@ import { Contact } from '@/components/report/Contact';
 import { SiteFooter } from '@/components/site/SiteFooter';
 import { Eyebrow } from '@/components/site/PageKit';
 import { SiteNav } from '@/components/site/SiteNav';
-import { AUTHORS, POSTS } from '@/content/blog';
+import { AUTHORS } from '@/content/blog';
+import { allPosts } from '@/lib/blog/store';
 import { PILLARS } from '@/lib/audit/catalog/pillars';
 
 /*
@@ -179,9 +180,12 @@ const AUDIENCES: { icon: keyof typeof ICON_PATHS; who: string; body: string }[] 
 
 /* -------------------------------------------------------------------- page */
 
-export default function AboutPage() {
+/** Refreshed when an article is published, and once a day in any case. */
+export const revalidate = 86400;
+
+export default async function AboutPage() {
   const founder = { id: 'muhammad-babar' as const, ...AUTHORS['muhammad-babar'] };
-  const latest = POSTS.slice(0, 3);
+  const latest = (await allPosts()).slice(0, 3);
   const areas = PILLARS;
 
   return (

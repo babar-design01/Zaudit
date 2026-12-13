@@ -93,6 +93,7 @@ const sections = [
             'The address of the website you audit and the goals you pick for it.',
             'The report we produce: screenshots of the page at desktop and mobile sizes, and the findings.',
             'A record of the run: when it ran, how it ended, your approximate city and country (worked out from your IP address), your browser and operating system, whether it came from the website or the Chrome extension, and a scrambled code made from your IP address. We store that code, not the IP address itself.',
+            'Our own short notes about following up with you, such as whether we have contacted you.',
           ]}
         />
         <P>Your browser also remembers the email you typed, in its own local storage, so you do not have to type it again. You can clear it by clearing this site’s data in your browser.</P>
@@ -102,6 +103,7 @@ const sections = [
             'Your name, email address and message, and the website address if you give one.',
             'The plan you ask about (Starter, Pro, Agency or Not sure yet), if you choose one.',
             'If you send a message from a report, a link to that report, its score and how many issues it found.',
+            'Our own short notes about it, such as whether we have replied.',
             <>
               For paid plans, the details needed to invoice you: your name, billing email and, if you want them on the invoice, your company name and address. Payment is made through {LEGAL.payment}; we receive confirmation of the payment, never your card or bank login details.
             </>,

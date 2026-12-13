@@ -7,16 +7,21 @@ import { Eyebrow } from '@/components/site/PageKit';
 import { ClosingCta } from '@/components/home/ClosingCta';
 import { SiteFooter } from '@/components/site/SiteFooter';
 import { SiteNav } from '@/components/site/SiteNav';
-import { AUTHORS, postsBy, type Author, type AuthorId } from '@/content/blog';
+import { AUTHORS, type Author, type AuthorId } from '@/content/blog';
+import { allPosts } from '@/lib/blog/store';
 
-/** One page per author, built ahead of time; any other address is a 404. */
-export const dynamicParams = false;
+/**
+ * One page per author, built ahead of time, and refreshed when an article is
+ * published or once a day. `dynamicParams = false` must not come back: with it,
+ * Next.js answers 404 for a page that has been refreshed.
+ */
+export const revalidate = 86400;
 
 export function generateStaticParams() {
   return Object.keys(AUTHORS).map((id) => ({ id }));
 }
 
-const find = (id: string): (Author & { id: AuthorId }) | undefined => (id in AUTHORS ? { id: id as AuthorId, ...(AUTHORS[id as AuthorId] as Author) } : undefined);
+const find = (id: string): (Author & { id: AuthorId }) | undefined => (Object.hasOwn(AUTHORS, id) ? { id: id as AuthorId, ...(AUTHORS[id as AuthorId] as Author) } : undefined);
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
   const author = find((await params).id);
@@ -92,7 +97,7 @@ export default async function AuthorPage({ params }: { params: Promise<{ id: str
   if (!author) notFound();
 
   const first = author.name.split(' ').slice(-1)[0];
-  const posts = postsBy(author.id);
+  const posts = (await allPosts()).filter((p) => p.author === author.id);
   const realLinks = author.links.filter((l) => l.href !== '#');
   const schema = {
     '@context': 'https://schema.org',

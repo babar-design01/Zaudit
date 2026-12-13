@@ -133,7 +133,7 @@ export function Byline({ post }: { post: Post }) {
 export function BlogCard({ post }: { post: Post }) {
   return (
     <a href={`/blog/${post.slug}`} data-blog-card style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: '20px', color: 'inherit', borderRadius: '8px' }}>
-      <BlogCover cover={post.cover} style={{ aspectRatio: '16 / 10', borderRadius: '8px', border: '1px solid var(--border)' }} />
+      <BlogCover cover={post.cover} art={post.art} style={{ aspectRatio: '16 / 10', borderRadius: '8px', border: '1px solid var(--border)' }} />
       <span style={{ display: 'flex', flexDirection: 'column', gap: '12px', flexGrow: 1 }}>
         <Category post={post} />
         <span style={{ font: '700 21px/29px var(--font-sans)', letterSpacing: '-0.02em', color: 'var(--ink)', textWrap: 'balance' }}>{post.title}</span>
