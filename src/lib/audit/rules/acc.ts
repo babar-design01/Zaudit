@@ -1,6 +1,6 @@
 import type { Measured, KeyStop } from '../browser';
 import { contrast, hexToRgb, parseColor, ratio, rgbToHex, suggestColor, type RGB } from '../color';
-import { VIEWPORT, type BBox, type Instance, type PageTypeResult, type RuleOutcome } from '../contract';
+import { PAGE_MAX_HEIGHT, VIEWPORT, type BBox, type Instance, type PageTypeResult, type RuleOutcome } from '../contract';
 import { detectLanguage, type DocFacts } from '../document';
 import type { AxeNode, AxeRuleResult, Box, ElRef, PageFacts, StyleSnap } from '../probe';
 
@@ -28,13 +28,13 @@ export type Evaluator = (ctx: RuleContext) => RuleOutcome;
 /** The whole first screen — the box a document-level finding is drawn on. */
 export const DOC_BBOX: BBox = [0, 0, VIEWPORT.width, VIEWPORT.height];
 
-/** A box clipped to the first screen, or null when none of it is there. */
+/** A box clipped to the audited page, or null when none of it is there. */
 export function clip(b: Box | null | undefined): BBox | null {
   if (!b) return null;
   const x = Math.max(0, b.x);
   const y = Math.max(0, b.y);
   const r = Math.min(VIEWPORT.width, b.x + b.w);
-  const bottom = Math.min(VIEWPORT.height, b.y + b.h);
+  const bottom = Math.min(PAGE_MAX_HEIGHT, b.y + b.h);
   if (r - x <= 0 || bottom - y <= 0) return null;
   return [Math.round(x), Math.round(y), Math.round(r - x), Math.round(bottom - y)];
 }
@@ -48,7 +48,7 @@ export function union(boxes: Box[]): Box | null {
   return { x, y, w: r - x, h: bottom - y };
 }
 
-/** An instance pinned to an element on the first screen. */
+/** An instance pinned to an element on the page. */
 export function atElement(
   el: Pick<ElRef, 'selector' | 'box'>,
   observed: string,
@@ -161,11 +161,11 @@ function textContrast(ruleId: 'ACC-001' | 'ACC-002'): Evaluator {
 
     const isLarge = (n: AxeNode) => String(n.data?.expectedContrastRatio ?? '').startsWith('3');
     const nodes = r.value.violations.filter((n) => isLarge(n) === large);
-    const unmeasured = r.value.incomplete.filter((n) => isLarge(n) === large && n.inView).length;
+    const unmeasured = r.value.incomplete.filter((n) => isLarge(n) === large && n.onPage).length;
 
     const instances: Instance[] = [];
     for (const n of nodes) {
-      if (!n.inView || n.logo || n.ariaHiddenAncestor) continue;
+      if (!n.onPage || n.logo || n.ariaHiddenAncestor) continue;
       const fg = parseColor(n.data?.fgColor);
       const bg = parseColor(n.data?.bgColor);
       const observedRatio = Number(n.data?.contrastRatio);
@@ -225,7 +225,7 @@ const ACC_003: Evaluator = (ctx) => {
   const ruleId = 'ACC-003';
   const f = facts(ctx, ruleId);
   if (!f.ok) return f.outcome;
-  const candidates = f.value.controls.filter((c) => c.inView && !c.disabled);
+  const candidates = f.value.controls.filter((c) => c.onPage && !c.disabled);
   if (!candidates.length) return { ruleId, status: 'not_applicable', reason: 'No form fields, custom toggles or icon-only buttons on the first screen.' };
 
   const instances: Instance[] = [];
@@ -291,7 +291,7 @@ const ACC_004: Evaluator = (ctx) => {
   if (!fields.length) return { ruleId, status: 'not_applicable', reason: 'No form fields on the page.' };
   const instances: Instance[] = [];
   for (const x of fields) {
-    if (x.labelledBy || !x.inView) continue;
+    if (x.labelledBy || !x.onPage) continue;
     const inst = atElement(
       x,
       x.placeholder
@@ -313,7 +313,7 @@ const ACC_004: Evaluator = (ctx) => {
     if (inst) instances.push(inst);
   }
   if (instances.length) return { ruleId, status: 'fail', instances, checked: fields.length };
-  const rep = fields.find((x) => x.inView) ?? fields[0];
+  const rep = fields.find((x) => x.onPage) ?? fields[0];
   return {
     ruleId,
     status: 'pass',
@@ -618,7 +618,7 @@ const ACC_008: Evaluator = (ctx) => {
   const imageBy = new Map(f.value.images.map((i) => [i.selector, i]));
 
   for (const n of [...missing.value.violations, ...(roleImg.ok ? roleImg.value.violations : []), ...(inputImg.ok ? inputImg.value.violations : [])]) {
-    if (!n.inView || n.ariaHiddenAncestor) continue;
+    if (!n.onPage || n.ariaHiddenAncestor) continue;
     const img = imageBy.get(n.selector);
     if (img?.presentational) continue;
     const src = img?.src ?? attr(n.snippet, 'src') ?? '';
@@ -635,7 +635,7 @@ const ACC_008: Evaluator = (ctx) => {
   /* Empty alt is correct for decoration. It is only a fault when the image is
      carrying something — and that takes two independent signals to say. */
   for (const img of f.value.images) {
-    if (!img.inView || img.alt !== '' || img.ariaHidden || img.presentational || flagged.has(img.selector)) continue;
+    if (!img.onPage || img.alt !== '' || img.ariaHidden || img.presentational || flagged.has(img.selector)) continue;
     if (img.figcaption) continue; // the caption already says it
     const signals: string[] = [];
     if (img.inControl && !img.controlHasOtherText) signals.push('the image is the only content of its link or button');
@@ -650,15 +650,15 @@ const ACC_008: Evaluator = (ctx) => {
     if (inst) instances.push(inst);
   }
 
-  const inView = f.value.images.filter((i) => i.inView && !i.ariaHidden);
-  if (instances.length) return { ruleId, status: 'fail', instances, checked: inView.length };
-  if (!inView.length) return { ruleId, status: 'not_applicable', reason: 'No images on the first screen.' };
-  const rep = inView[0];
+  const onPage = f.value.images.filter((i) => i.onPage && !i.ariaHidden);
+  if (instances.length) return { ruleId, status: 'fail', instances, checked: onPage.length };
+  if (!onPage.length) return { ruleId, status: 'not_applicable', reason: 'No images on the page.' };
+  const rep = onPage[0];
   return {
     ruleId,
     status: 'pass',
-    checked: inView.length,
-    note: `All ${plural(inView.length, 'image')} on the first screen either carry alt text or are marked decorative without depending on it.`,
+    checked: onPage.length,
+    note: `All ${plural(onPage.length, 'image')} on the page either carry alt text or are marked decorative without depending on it.`,
     evidence: elEvidence(rep, `alt="${(rep.alt ?? '').slice(0, 60)}"`, 'alt present or deliberately empty', { image_src: rep.src }),
   };
 };
@@ -667,7 +667,7 @@ const ACC_009: Evaluator = (ctx) => {
   const ruleId = 'ACC-009';
   const f = facts(ctx, ruleId);
   if (!f.ok) return f.outcome;
-  const withAlt = f.value.images.filter((i) => i.inView && i.alt && !i.ariaHidden && !i.presentational);
+  const withAlt = f.value.images.filter((i) => i.onPage && i.alt && !i.ariaHidden && !i.presentational);
   if (!withAlt.length) return { ruleId, status: 'not_applicable', reason: 'No images with alt text on the first screen.' };
 
   const instances: Instance[] = [];
@@ -726,7 +726,7 @@ const ACC_010: Evaluator = (ctx) => {
     if (inst) instances.push(inst);
   }
   if (instances.length) return { ruleId, status: 'fail', instances, checked: hs.length };
-  const rep = hs.find((h) => h.inView) ?? hs[0];
+  const rep = hs.find((h) => h.onPage) ?? hs[0];
   return {
     ruleId,
     status: 'pass',
@@ -809,7 +809,7 @@ const ACC_012: Evaluator = (ctx) => {
   const failed = new Set<string>();
   // FAIL: under 24×24 without the spacing exemption — axe-core measures both.
   for (const n of a.value.violations) {
-    if (!n.inView) continue;
+    if (!n.onPage) continue;
     const inst = atElement(n, `${n.box.w}×${n.box.h}px with less than 24px of clear spacing`, '>= 24×24px (WCAG 2.2 minimum)', {
       computed_w: n.box.w,
       computed_h: n.box.h,
@@ -959,18 +959,16 @@ const ACC_015: Evaluator = (ctx) => {
   if (d.title == null) problem = 'no <title> element';
   else if (!title) problem = 'empty <title>';
   else if (GENERIC_TITLE.test(title)) problem = `generic title "${title}"`;
-  else if (title.length > 60) {
-    problem = `${title.length} characters: "${title.slice(0, 70)}…"`;
-    confidence = 0.9;
-  }
+  // A long title still describes the page, which is all WCAG 2.4.2 asks. Its
+  // length is a search-results concern, reported under page metadata (PERF-007).
   const scope = 'Duplication across pages is not measured: this audit reads one page.';
   if (!problem) {
     return {
       ruleId,
       status: 'pass',
       checked: 1,
-      note: `The title "${title}" is specific and ${title.length} characters long. ${scope}`,
-      evidence: docEvidence('head > title', `"${title}" (${title.length} chars)`, 'specific, <= 60 chars', fields),
+      note: `The title "${title}" names the page. ${scope}`,
+      evidence: docEvidence('head > title', `"${title}" (${title.length} chars)`, 'a title that names the page', fields),
     };
   }
   return {
@@ -978,7 +976,7 @@ const ACC_015: Evaluator = (ctx) => {
     status: 'fail',
     checked: 1,
     note: scope,
-    instances: [atDocument('head > title', problem, 'a specific title under 60 characters', fields, { confidence, rootCause: 'title' })],
+    instances: [atDocument('head > title', problem, 'a title that names the page and the site', fields, { confidence, rootCause: 'title' })],
   };
 };
 
@@ -1041,13 +1039,17 @@ const ACC_024: Evaluator = (ctx) => {
 /* ================================================================= links */
 
 const GENERIC_LINK = new Set(['click here', 'read more', 'learn more', 'here', 'this', 'more', 'link', '>>']);
+/** Link text that never names where it goes, so one is enough to fail. */
+const MEANINGLESS_LINK = new Set(['click here', 'here', 'this', 'link', 'click', 'tap here', 'this link']);
 
 const ACC_016: Evaluator = (ctx) => {
   const ruleId = 'ACC-016';
   const f = facts(ctx, ruleId);
   if (!f.ok) return f.outcome;
   const links = f.value.links;
-  if (!links.length) return { ruleId, status: 'not_applicable', reason: 'No links on the first screen.' };
+  if (!links.length) return { ruleId, status: 'not_applicable', reason: 'No links on the page.' };
+  const norm = (raw: string) => raw.trim().toLowerCase().replace(/[\s→›»>.…!:]+$/u, '').trim();
+  const meaningless = (l: (typeof links)[number]) => MEANINGLESS_LINK.has(norm(l.name)) || /^(https?:\/\/|www\.)\S+$/i.test(l.name.trim()) || (!!l.href && l.name.trim() === l.href);
   const generic = links.filter((l) => {
     const raw = l.name.trim();
     if (raw === '>>' || raw === '»') return true;
@@ -1055,14 +1057,14 @@ const ACC_016: Evaluator = (ctx) => {
     if (GENERIC_LINK.has(n)) return true;
     return /^(https?:\/\/|www\.)\S+$/i.test(raw) || (!!l.href && raw === l.href);
   });
-  if (generic.length < 2) {
+  if (generic.length < 2 && !generic.some(meaningless)) {
     return {
       ruleId,
       status: 'pass',
       checked: links.length,
       note: generic.length
-        ? `1 of ${links.length} links on the first screen uses generic text, below the threshold of 2.`
-        : `All ${links.length} links on the first screen name their destination.`,
+        ? `1 of ${links.length} links on the page says "${generic[0].name.trim()}", which reads as generic only when it repeats.`
+        : `All ${links.length} links on the page name their destination.`,
       evidence: elEvidence(links[0], `"${links[0].name.slice(0, 50)}"`, 'descriptive link text', { link_text: links[0].name.slice(0, 80), href: links[0].href }),
     };
   }
@@ -1193,6 +1195,35 @@ const ACC_019: Evaluator = (ctx) => {
 
 /* ============================================================== keyboard */
 
+const ACC_025: Evaluator = (ctx) => {
+  const ruleId = 'ACC-025';
+  const f = facts(ctx, ruleId);
+  if (!f.ok) return f.outcome;
+  const dead = f.value.deadClicks ?? [];
+  if (!dead.length) {
+    return {
+      ruleId,
+      status: 'pass',
+      checked: f.value.interactive.length,
+      note: 'Nothing on the page answers a click without also taking keyboard focus.',
+      evidence: docEvidence('body', 'every clickable element is a link, button or focusable control', 'clickable elements reachable by Tab'),
+    };
+  }
+  const instances = dead
+    .map((d) =>
+      atElement(
+        d,
+        `<${d.tag}>${d.name ? ` "${d.name.slice(0, 40)}"` : ''} ${d.how === 'onclick' ? 'has a click handler' : 'shows a pointer cursor'} but cannot take keyboard focus (not a link or button, no tabindex)`,
+        'a <button> or <a href>, or tabindex="0" with a key handler',
+        { element_tag: d.tag, click_signal: d.how === 'onclick' ? 'onclick attribute' : 'cursor: pointer', role: d.role ?? 'none', element: d.selector, tag: d.tag },
+        // A pointer cursor alone is a hint, not proof of a handler: it goes to review.
+        { confidence: d.how === 'onclick' ? 0.95 : 0.6, rootCause: 'dead-click', fixVars: { element: d.selector, tag: d.tag } },
+      ),
+    )
+    .filter((x): x is Instance => !!x);
+  return { ruleId, status: 'fail', instances, checked: dead.length };
+};
+
 const ACC_020: Evaluator = (ctx) => {
   const ruleId = 'ACC-020';
   const k = keyboard(ctx, ruleId);
@@ -1301,7 +1332,7 @@ const ACC_022: Evaluator = (ctx) => {
   const nodes = [...b.value.violations, ...(l.ok ? l.value.violations : [])];
   const instances: Instance[] = [];
   for (const n of nodes) {
-    if (!n.inView || !n.hasSvgOrIcon || n.hasImg) continue;
+    if (!n.onPage || !n.hasSvgOrIcon || n.hasImg) continue;
     const action = ACTIONS.find(([re]) => re.test(n.snippet))?.[1];
     const icon = n.snippet.match(/<(svg|i|span)[^>]*>/i)?.[0] ?? '';
     const inst = atElement(n, `${n.tag} with only an icon and no accessible name`, 'aria-label naming the action', { icon_ref: icon.slice(0, 120) }, {
@@ -1346,6 +1377,7 @@ export const ACC_EVALUATORS: Record<string, Evaluator> = {
   'ACC-018': ACC_018,
   'ACC-019': ACC_019,
   'ACC-020': ACC_020,
+  'ACC-025': ACC_025,
   'ACC-021': ACC_021,
   'ACC-022': ACC_022,
   'ACC-023': ACC_023,

@@ -30,7 +30,7 @@ export function Hero({ onRunAudit, url, setUrl }: { onRunAudit: () => void; url:
             <span data-hero-line style={{ display: "block" }}>We read them all.</span>
           </h1>
 
-          <p style={{ margin: "0", maxWidth: "560px", font: "400 17px/29px var(--font-sans)", color: "var(--ink-muted)", textWrap: "pretty" }}>Paste a URL. We test your site against 120+ UX, design and accessibility rules and rank what's costing you conversions.</p>
+          <p style={{ margin: "0", maxWidth: "560px", font: "400 17px/29px var(--font-sans)", color: "var(--ink-muted)", textWrap: "pretty" }}>Paste a URL. We test your site against 100+ UX, design and accessibility criteria and rank what's costing you conversions.</p>
       
           <div style={{ marginTop: "20px", width: "100%", maxWidth: "620px", display: "flex", flexDirection: "column", alignItems: "center", gap: "12px" }}>
             <label htmlFor="hero-url" style={{ position: "absolute", width: "1px", height: "1px", overflow: "hidden", clipPath: "inset(50%)", whiteSpace: "nowrap" }}>Enter your website URL</label>

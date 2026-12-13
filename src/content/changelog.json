@@ -2,6 +2,20 @@
   "_readme": "Release notes for /changelog. Add an entry here, newest or oldest anywhere: the page sorts by date. No code change needed. Dates are YYYY-MM-DD; write each item as one plain sentence a customer would understand.",
   "entries": [
     {
+      "date": "2026-12-13",
+      "title": "Whole-page audits and a score you can compare",
+      "items": [
+        "Accessibility, form, link and content checks now cover the whole page, not only the first screen. Many pages will show more issues, and may score lower, than before.",
+        "Your goal no longer changes the score or which checks run. It only decides which fixes come first, so audits made from now on can be compared.",
+        "New check: clickable elements that the keyboard cannot reach.",
+        "The same problem is no longer reported twice, and the scan and the report now always show the same number of issues.",
+        "A failure of a WCAG Level A or AA rule is never labelled Cosmetic.",
+        "Reports now list every check that needs a person, with what to do and why it matters.",
+        "Fixed two false alarms: long page titles reported as non-descriptive, and menus that already mark the current page.",
+        "Five new articles on how the audit and its score work."
+      ]
+    },
+    {
       "date": "2026-11-09",
       "title": "Plans by request, legal pages and a resource library",
       "items": [

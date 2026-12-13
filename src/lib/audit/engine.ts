@@ -5,13 +5,14 @@ import { CRITERIA, PILLARS, criterion as criterionOf, pillar as pillarOf } from 
 import { classifyBySignals } from './classify';
 import { VIEWPORT, type ContractFinding, type PageTypeResult } from './contract';
 import { docFacts, parseHtml, type DocFacts } from './document';
-import { evaluate, holdAssisted, type Evaluation } from './evaluate';
+import { evaluate, holdAssisted, severityFloor, type Evaluation } from './evaluate';
 import { FetchError, fetchPage, type PageFetch } from './fetch';
-import { DEFAULT_GOAL, combineGoals, weightsFor, type GoalId, type Platform, type Severity, type Verdict } from './framework';
+import { DEFAULT_GOAL, combineGoals, rankWeights, type GoalId, type Platform, type Severity, type Verdict } from './framework';
 import { UnsafeUrlError, assertPublicUrl } from './net';
 import { classifyWithModel, describeModelError, modelAvailable, reviewFindings } from './review';
 import { expertReview } from './expert';
 import { score } from './score';
+import { issueCounts } from './issues';
 import type { AuditResult, Finding, ReviewerTask, WorkingItem } from './types';
 
 export class AuditError extends Error {
@@ -37,8 +38,8 @@ export class AuditError extends Error {
  *      pass, partial, fail, not applicable, not assessed.
  *   3. The model reviews what it is allowed to: false positives, severity,
  *      confidence, the prose. It cannot create a finding.
- *   4. Pillars are scored as weighted pass rates, and the overall score applies
- *      the goal's weights.
+ *   4. Pillars are scored as pass rates, and the overall score averages the
+ *      eight design pillars at equal weight. The goal only orders the findings.
  *
  * Nothing that did not run is ever reported as a pass.
  */
@@ -134,15 +135,9 @@ export async function audit(
 
   /* 2 — evaluate ------------------------------------------------------ */
   stage(2);
+  // Every check runs whatever the goal, so two audits of one page see the same
+  // findings and the same score. The goal only changes their order (stage 4).
   let evaluation: Evaluation = evaluate({ measured, noBrowser, doc, pageType, platforms });
-  // The optional pillars are switches: with the goal's toggles off, their
-  // criteria are out of scope entirely rather than failures nobody asked about.
-  const inScope = new Set(Object.keys(weightsFor(goal, PILLARS)));
-  evaluation = {
-    ...evaluation,
-    criteria: evaluation.criteria.filter((c) => inScope.has(c.pillar)),
-    findings: evaluation.findings.filter((f) => inScope.has(f.pillar)),
-  };
 
   /* 3 — review -------------------------------------------------------- */
   stage(3);
@@ -159,7 +154,8 @@ export async function audit(
       model.error = model.error ? `${model.error}; ${msg}` : msg;
     }
   }
-  evaluation = holdAssisted(evaluation, model.reviewed);
+  // The review may move a severity down a step; a WCAG A or AA failure still never ends up Cosmetic.
+  evaluation = holdAssisted({ ...evaluation, findings: evaluation.findings.map(severityFloor) }, model.reviewed);
   cancelled();
 
   // The auditor's read. Outside the score by design: the score stays a measure
@@ -176,7 +172,9 @@ export async function audit(
   /* 4 — score --------------------------------------------------------- */
   stage(4);
   const scored = score(evaluation.criteria, evaluation.findings, goal);
-  const order = (f: ContractFinding) => -f.nielsen * 100 - Math.min(f.evidence.length, 10);
+  // Worst first; within a severity, what the goal leans on, then how often it appears.
+  const weight = rankWeights(goal, PILLARS);
+  const order = (f: ContractFinding) => -f.nielsen * 100 - (weight[f.pillar] ?? 1) * 10 - Math.min(f.evidence.length, 10) / 10;
   const confirmed = evaluation.findings.filter((f) => f.status === 'confirmed').sort((a, b) => order(a) - order(b));
   const review = evaluation.findings.filter((f) => f.status === 'needs_human_review').sort((a, b) => order(a) - order(b));
 
@@ -185,7 +183,8 @@ export async function audit(
   let captureNote: string | null = null;
   if (measured) {
     try {
-      const drawn = await annotate(measured.screenshot, annotated);
+      const full = measured.page.ok ? { jpeg: measured.page.value.jpeg, height: measured.page.value.height } : null;
+      const drawn = await annotate(measured.screenshot, annotated, { full });
       annotated = drawn.findings;
       pins = drawn.pins;
     } catch (err) {
@@ -195,8 +194,6 @@ export async function audit(
     captureNote = noBrowser;
   }
 
-  const counts: Record<Severity, number> = { 0: 0, 1: 0, 2: 0, 3: 0, 4: 0 };
-  for (const f of confirmed) counts[f.nielsen] += 1;
 
   const verdicts: Record<Verdict, number> = { pass: 0, partial: 0, fail: 0, not_applicable: 0, not_assessed: 0 };
   for (const c of evaluation.criteria) verdicts[c.verdict] += 1;
@@ -243,10 +240,12 @@ export async function audit(
     thin
       ? `Too little could be measured to score this page: ${scored.coverage.assessed} of ${scored.coverage.total} criteria in scope were judged.${noBrowser ? ` ${noBrowser}` : ''}`
       : '',
-    `Scored against ${scored.coverage.total} criteria in scope for a ${pageType.type === 'unknown' ? 'page of undetermined type' : `${pageType.type} page`}, under the "${goal.name}" goal.`,
+    `Checked against ${scored.coverage.total} criteria that apply to a ${pageType.type === 'unknown' ? 'page of undetermined type' : `${pageType.type} page`}.`,
     `${scored.coverage.assessed} of them could be judged from this audit; the rest need a reviewer and are listed as tasks rather than counted either way.`,
-    goal.heavier.length ? `${goal.heavier.map((h) => pillarOf(h).name).join(', ')} carry double weight for this goal.` : 'Every pillar carries equal weight.',
-    `Each pillar scores the share of its judged criteria that passed, with a partial counting half.`,
+    `Each pillar scores the share of its judged criteria that passed, with a partial counting half, and the overall score is the average of the eight design pillars. Technical quality, trust and conversion are reported beside the score, not in it.`,
+    goal.heavier.length || goal.toggles.length
+      ? `The "${goal.name}" goal does not change the score: it puts ${[...goal.heavier, ...goal.toggles].map((h) => pillarOf(h).name).join(', ')} first in the order of fixes.`
+      : '',
   ]
     .filter(Boolean)
     .join(' ');
@@ -264,6 +263,8 @@ export async function audit(
   const fetchNote = fetched
     ? null
     : `The served HTML could not be fetched directly${!fetchedSettled.ok ? ` (${reason(fetchedSettled.error)})` : ''}; the browser copy was used.`;
+
+  const reported: Finding[] = [...annotated.filter((f) => f.status === 'confirmed').map((f) => ({ ...f, source: 'measured' as const })), ...expert.findings];
 
   const id = givenId ?? createHash('sha1').update(`${source.url}|${goal.id}|${startedAt}`).digest('hex').slice(0, 10);
 
@@ -283,9 +284,10 @@ export async function audit(
     expert: { ran: expert.ran, error: expert.error, summary: expert.summary, takeaways: expert.takeaways },
     pillars: scored.pillars,
     priorities: scored.priorities,
-    findings: [...annotated.filter((f) => f.status === 'confirmed').map((f) => ({ ...f, source: 'measured' as const })), ...expert.findings],
+    findings: reported,
     review: annotated.filter((f) => f.status === 'needs_human_review'),
-    counts,
+    // Counted the way the report lists issues, so every surface shows the same numbers.
+    counts: issueCounts(reported),
     criteria: evaluation.criteria,
     reviewerTasks,
     whatWorks,

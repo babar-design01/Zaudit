@@ -1,6 +1,7 @@
 import { CHECKS, CRITERIA, CRITERIA_BY_CHECK, check as checkOf } from './catalog';
 import {
   DEFAULT_CONFIDENCE_FLOOR,
+  PAGE_MAX_HEIGHT,
   VIEWPORT,
   worse,
   type BBox,
@@ -25,7 +26,7 @@ import { UX_EVALUATORS } from './rules/ux';
  *
  *  - a check runs only if the page type allows it;
  *  - evidence missing any required field is discarded, never downgraded;
- *  - nothing whose box falls outside the first screen is flagged;
+ *  - nothing whose box falls outside the audited page is flagged;
  *  - a subjective check needs its independent signals;
  *  - two checks describing one defect on one element keep the more severe;
  *  - instances below the check's confidence floor go to human review;
@@ -87,13 +88,13 @@ export type Evaluation = {
 function validBox(b: BBox | undefined): boolean {
   if (!b || b.length !== 4 || b.some((n) => typeof n !== 'number' || !Number.isFinite(n))) return false;
   const [x, y, w, h] = b;
-  return w > 0 && h > 0 && x >= 0 && y >= 0 && x + w <= VIEWPORT.width + 1 && y + h <= VIEWPORT.height + 1;
+  return w > 0 && h > 0 && x >= 0 && y >= 0 && x + w <= VIEWPORT.width + 1 && y + h <= PAGE_MAX_HEIGHT + 1;
 }
 
 /** Why an instance breaks the evidence contract, or null if it does not. */
 function evidenceProblem(rule: RuleDef, e: Instance['evidence']): string | null {
   if (!e.selector?.trim()) return 'no selector';
-  if (!validBox(e.bbox)) return 'no bounding box inside the first screen';
+  if (!validBox(e.bbox)) return 'no bounding box inside the audited page';
   if (!e.observed?.trim()) return 'no observed value';
   if (!e.expected?.trim()) return 'no expected value';
   for (const field of rule.evidenceFields) {
@@ -101,6 +102,33 @@ function evidenceProblem(rule: RuleDef, e: Instance['evidence']): string | null 
     if (!(field in e.fields) || e.fields[field] === undefined) return `missing ${field}`;
   }
   return null;
+}
+
+/* ------------------------------------------------------- severity floor */
+
+/** WCAG 2.2 success criteria at Level AAA: citing one of these is not a conformance failure at AA. */
+const WCAG_AAA = new Set([
+  '1.2.6', '1.2.7', '1.2.8', '1.2.9', '1.3.6', '1.4.6', '1.4.7', '1.4.8', '1.4.9', '2.1.3', '2.2.3', '2.2.4', '2.2.5', '2.2.6',
+  '2.3.2', '2.3.3', '2.4.8', '2.4.9', '2.4.10', '2.4.12', '2.4.13', '2.5.5', '2.5.6', '3.1.3', '3.1.4', '3.1.5', '3.1.6', '3.2.5',
+  '3.3.5', '3.3.6', '3.3.9',
+]);
+
+/** Whether a standard cites a WCAG success criterion at Level A or AA. */
+export function citesConformance(standard: string): boolean {
+  if (!/\bWCAG\b/.test(standard)) return false;
+  return (standard.match(/\b\d\.\d{1,2}\.\d{1,2}\b/g) ?? []).some((sc) => !WCAG_AAA.has(sc));
+}
+
+/**
+ * A failure of a Level A or AA success criterion is a conformance failure, so
+ * it is never labelled Cosmetic: people triage by the label, and Cosmetic is
+ * the first thing dropped from a sprint. Measured Major and Critical stay as
+ * they are. Applied when a finding is made and again after the model's review,
+ * which may move a severity by one step.
+ */
+export function severityFloor<T extends { standard: string; severity: SeverityLevel; nielsen: number; severityNote: string | null }>(f: T): T {
+  if (f.severity !== 'low' || !citesConformance(f.standard)) return f;
+  return { ...f, severity: 'medium', nielsen: NIELSEN.medium, severityNote: 'Raised to Minor because it fails a WCAG Level A or AA success criterion, so it is never only cosmetic.' };
 }
 
 /* ---------------------------------------------------------------- fixes */
@@ -170,7 +198,7 @@ function cluster(
       deduction: 0,
       severityNote: null,
     };
-  });
+  }).map(severityFloor);
 }
 
 /* ------------------------------------------------------------ evaluate */
@@ -252,11 +280,15 @@ export function evaluate(ctx: EvaluateContext): Evaluation {
   const passes: Evaluation['passes'] = [];
   const criteria: CriterionReport[] = [];
   const evidenceSeq = { n: 0 };
+  // A check that feeds two criteria still names one fault: it is reported once,
+  // under the first criterion, and both criteria fail on it and point at it.
+  const emitted = new Map<string, string[]>();
 
   for (const criterion of CRITERIA) {
     if (!criterion.appliesTo.some((p) => ctx.platforms.includes(p))) continue;
     const reports: CheckReport[] = [];
     const ownFindings: ContractFinding[] = [];
+    const linked: string[] = [];
     let worstSeverity: SeverityLevel | null = null;
     let anyPass = false;
     let anyFail = false;
@@ -296,7 +328,12 @@ export function evaluate(ctx: EvaluateContext): Evaluation {
         const next = () => (seq += 1);
         const confirmed = cluster(rule, criterion, instances.filter((i) => i.confidence >= floor), 'confirmed', next, evidenceSeq);
         const review = cluster(rule, criterion, instances.filter((i) => i.confidence < floor), 'needs_human_review', next, evidenceSeq);
-        ownFindings.push(...confirmed, ...review);
+        const already = emitted.get(id);
+        if (already) linked.push(...already);
+        else {
+          ownFindings.push(...confirmed, ...review);
+          emitted.set(id, [...confirmed, ...review].map((f) => f.id));
+        }
         if (confirmed.length) {
           anyFail = true;
           for (const f of confirmed) worstSeverity = worstSeverity ? worse(worstSeverity, f.severity) : f.severity;
@@ -337,7 +374,7 @@ export function evaluate(ctx: EvaluateContext): Evaluation {
       verdict,
       severity: worstSeverity ? NIELSEN[worstSeverity] : null,
       note,
-      findings: ownFindings.map((f) => f.id),
+      findings: [...ownFindings.map((f) => f.id), ...linked],
       evidence: passes.filter((p) => p.criterionId === criterion.id).map((p) => p.evidence),
       reviewerTask: criterion.reviewerTask ?? null,
       checks: reports,

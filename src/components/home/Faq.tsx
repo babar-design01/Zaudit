@@ -37,7 +37,7 @@ export function Faq({ onRunAudit }: { onRunAudit: () => void }) {
                 </span>
                 <span style={{ display: "flex", flexDirection: "column", gap: "4px", minWidth: "0" }}>
                   <span style={{ font: "700 16px/22px var(--font-sans)", letterSpacing: "-0.015em" }}>Still have questions?</span>
-                  <span style={{ font: "400 13px/19px var(--font-sans)", color: "rgba(255, 255, 255, 0.82)" }}>Run a free audit and see the answers in your own report, or email us and a real person will reply within a day.</span>
+                  <span style={{ font: "400 13px/19px var(--font-sans)", color: "#FFFFFF" }}>Run a free audit and see the answers in your own report, or email us and a real person will reply within a day.</span>
                 </span>
               </div>
               <a href="/?audit=1" onClick={run} data-cta="primary" style={{ display: "inline-flex", alignSelf: "flex-start", alignItems: "center", justifyContent: "center", background: "#FFFFFF", color: "var(--ink)", font: "600 14px/20px var(--font-sans)", letterSpacing: "0.1em", textTransform: "uppercase", padding: "16px 24px", borderRadius: "2px" }}>Run free audit</a>

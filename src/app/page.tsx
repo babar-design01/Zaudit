@@ -42,8 +42,8 @@ const PRODUCT_JSON_LD = {
       applicationCategory: 'BusinessApplication',
       operatingSystem: 'Web',
       description:
-        'A website UX audit tool. Paste a URL and ProCurveUX tests the live page in a real browser against 120+ UX, design and accessibility rules, then ranks what to fix first.',
-      featureList: ['Real-browser audit at desktop and mobile sizes', '120+ UX, design and WCAG 2.2 accessibility rules', 'Findings ranked by impact and effort', 'A written fix for every finding', 'PDF report export'],
+        'A website UX audit tool. Paste a URL and ProCurveUX tests the live page in a real browser against 100+ UX, design and accessibility criteria, then ranks what to fix first.',
+      featureList: ['Real-browser audit at desktop and mobile sizes', '100+ UX, design and WCAG 2.2 accessibility criteria', 'Findings ranked by impact and effort', 'A written fix for every finding', 'PDF report export'],
       publisher: { '@id': `${SITE}/#org` },
       offers: [
         { '@type': 'Offer', name: 'Free UX audit', price: '0', priceCurrency: 'USD' },

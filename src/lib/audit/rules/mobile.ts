@@ -322,6 +322,7 @@ const MOB_007: Evaluator = (ctx) => {
         {
           confidence: 0.93,
           rootCause: 'reflow',
+          defect: 'sideways-scroll',
           severity: overflow.overflowBy > 60 ? 'high' : 'medium',
           fixVars: { offenders: overflow.offenders.slice(0, 3).map((o) => o.selector).join(', ') },
         },

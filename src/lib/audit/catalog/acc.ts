@@ -114,7 +114,7 @@ const rules: RuleDef[] = [
     whyItMatters:
       'Keyboard and switch users lose their place entirely. They cannot tell which control will activate on Enter.',
     fix:
-      'Replace with:\n:focus-visible { outline: 2px solid {focus_color}; outline-offset: 2px; }\nNever ship outline:none without a replacement.',
+      'Give every focusable control a visible focus style:\n:focus-visible { outline: 2px solid {focus_color}; outline-offset: 2px; }\nNever ship outline: none without a replacement.',
   },
   {
     id: 'ACC-006',
@@ -483,6 +483,23 @@ const rules: RuleDef[] = [
       'Low-vision users cannot enlarge the page at all. This is a common and easily avoided failure.',
     fix:
       'Use <meta name="viewport" content="width=device-width, initial-scale=1"> and remove user-scalable and maximum-scale entirely.',
+  },
+  {
+    id: 'ACC-025',
+    family: F,
+    name: 'Clickable element not reachable by keyboard',
+    layer: 'L1',
+    signal: 'an element with an onclick attribute or a pointer cursor that is not a link, button or form control, has no tabindex >= 0, and wraps no control',
+    threshold: 'any occurrence',
+    pageTypes: 'all',
+    severityBase: 'critical',
+    confidenceFloor: 0.75,
+    effort: 'small',
+    doNotFireWhen: ['the element wraps a real link or button', 'the element has tabindex="0" or higher'],
+    evidenceFields: ['element_tag', 'click_signal'],
+    whyItMatters:
+      'Tab never reaches it, so anyone using a keyboard, switch control or speech input cannot press it at all. When it is the main call to action, those visitors cannot convert.',
+    fix: 'Make {element} a <button> (an action) or an <a href> (a destination). If it has to stay a <{tag}>, add tabindex="0", role="button" and an Enter and Space key handler.',
   },
 ];
 

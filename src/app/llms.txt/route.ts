@@ -16,7 +16,7 @@ export function GET() {
   const plans = PLANS.map((p) => `${p.name} ${priceOf(p)}/month for ${p.auditsPerMonth} audits`).join('; ');
   const body = `# ProCurveUX
 
-> ProCurveUX (also written "Pro Curve UX") is an automated UX audit tool for websites at ${SITE}. Paste a URL and it loads the live page in a real browser at desktop and mobile sizes, checks it against 120+ UX, visual design and WCAG 2.2 accessibility rules, and returns a report of findings ranked by impact and effort, each with the element, the rule behind it and a written fix.
+> ProCurveUX (also written "Pro Curve UX") is an automated UX audit tool for websites at ${SITE}. Paste a URL and it loads the live page in a real browser at desktop and mobile sizes, checks it against 100+ UX, visual design and WCAG 2.2 accessibility criteria, and returns a report of findings ranked by impact and effort, each with the element, the rule behind it and a written fix.
 
 Since November 2026, procurveux.com is the home of the ProCurveUX audit tool. It is not an IT consulting or software engineering services company.
 

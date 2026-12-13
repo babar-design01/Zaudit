@@ -4,7 +4,7 @@ import './motion.css';
 
 const TITLE = "Free Website UX Audit Tool – Find Why Visitors Don't Convert | ProCurveUX";
 const DESCRIPTION =
-  'Paste a URL for a free UX audit. ProCurveUX tests your site in a real browser against 120+ UX, design and accessibility rules and ranks what to fix first.';
+  'Paste a URL for a free UX audit. ProCurveUX tests your site in a real browser against 100+ UX, design and accessibility criteria and ranks what to fix first.';
 
 export const metadata: Metadata = {
   // Share previews need the image's full address, and only this domain is the

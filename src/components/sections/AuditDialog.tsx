@@ -6,6 +6,7 @@ import { Modal } from '@/components/ui';
 import { Logo } from '@/components/site/Logo';
 import { AuditScanner } from './AuditScanner';
 import { GOALS, type GoalId } from '@/lib/audit/framework';
+import { mergeByRule } from '@/lib/audit/issues';
 import { normalizeEmail } from '@/lib/email';
 import { RUN_STEPS, runPosition, type AuditState } from '@/hooks/useAudit';
 import { color, radius, t, text, tracking } from '@/design/tokens';
@@ -32,9 +33,9 @@ const FOCUS: Record<Exclude<GoalId, 'health'>, string[]> = {
 
 function focusOf(goals: GoalId[]): string {
   const areas = [...new Set(goals.flatMap((g) => (g === 'health' ? [] : FOCUS[g])))];
-  if (!areas.length) return 'Equal weight on every area. A good default.';
+  if (!areas.length) return 'Fixes ranked by severity alone. A good default.';
   const list = areas.length > 1 ? `${areas.slice(0, -1).join(', ')} and ${areas[areas.length - 1]}` : areas[0];
-  return `${list[0].toUpperCase()}${list.slice(1)}.`;
+  return `Fixes for ${list} come first.`;
 }
 
 /**
@@ -163,7 +164,7 @@ export function AuditDialog({
               <span style={eyebrow}>Step 1 of 2 · {host}</span>
               <h2 style={heading}>What is this audit for?</h2>
               <p style={{ margin: 0, font: t(400, 14, 22), color: color.inkSecondary }}>
-                Every check runs either way. Pick one or more goals to decide what counts most.
+                Every check runs and the score is the same whichever you pick. Goals decide which fixes come first.
               </p>
             </div>
 
@@ -267,34 +268,52 @@ export function AuditDialog({
         {/* ------------------------------------------ step 2: running, done */}
         {(stage === 'running' || stage === 'done') && (
           <div data-audit-run style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(300px, 100%), 1fr))', gap: 24 }}>
-            <AuditScanner host={host} image={preview} label={stage === 'done' ? 'Scan complete' : checking} finished={stage === 'done'} />
+            <AuditScanner host={host} image={preview} label={checking} finished={stage === 'done'} />
             <div style={{ display: 'flex', flexDirection: 'column', gap: 18, minWidth: 0 }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', gap: 12 }}>
               <div style={{ display: 'flex', flexDirection: 'column', gap: 8, minWidth: 0 }}>
-                <span style={eyebrow}>Step 2 of 2 · {host}</span>
-                <h2 style={heading}>{stage === 'done' ? 'Audit complete' : RUN_STEPS[position.row].label}</h2>
+                <span style={eyebrow}>{stage === 'done' ? `Audit complete · ${host}` : `Step 2 of 2 · ${host}`}</span>
+                <h2 style={heading}>{stage === 'done' ? 'Your score' : RUN_STEPS[position.row].label}</h2>
               </div>
-              <span style={{ font: t(500, 28, 1), letterSpacing: tracking.tight, color: color.blue }}>
-                {pct}
-                <span style={{ font: t(600, 14, 1), color: color.inkMuted }}>%</span>
-              </span>
+              {stage === 'done' && result ? (
+                <span data-final-score style={{ display: 'inline-flex', alignItems: 'baseline', gap: 6 }}>
+                  <span style={{ font: t(500, 44, 1), letterSpacing: tracking.tight, color: color.ink }}>{result.overall ?? '—'}</span>
+                  <span style={{ font: t(600, 14, 1), color: color.inkMuted }}>{result.overall == null ? 'not scored' : `/100 · ${result.band}`}</span>
+                </span>
+              ) : (
+                <span style={{ font: t(500, 28, 1), letterSpacing: tracking.tight, color: color.blue }}>
+                  {pct}
+                  <span style={{ font: t(600, 14, 1), color: color.inkMuted }}>%</span>
+                </span>
+              )}
             </div>
 
+            {stage === 'done' && result ? (
+              <p data-status style={{ margin: 0, font: t(400, 15, 22), color: color.inkSecondary }}>
+                <b style={{ fontWeight: 600, color: color.ink }}>
+                  {mergeByRule(result.findings).length} issue{mergeByRule(result.findings).length === 1 ? '' : 's'} found
+                </b>
+                , ranked by what to fix first. Took {elapsed} seconds.
+              </p>
+            ) : (
             <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
               <div role="progressbar" aria-label="Audit progress" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} style={{ height: 6, background: '#EEF0F3', borderRadius: radius.button, overflow: 'hidden' }}>
                 <div style={{ width: `${Math.max(2, pct)}%`, height: '100%', borderRadius: radius.button, background: color.blue, transition: 'width .6s cubic-bezier(.2,.7,.2,1)' }} />
               </div>
               <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12 }}>
                 <span key={stageIndex} data-status style={{ font: t(400, 13, 20), color: color.inkSecondary }}>
-                  {stage === 'done' && result
-                    ? `${result.findings.length} issue${result.findings.length === 1 ? '' : 's'} found, ranked by what to fix first`
-                    : <>Checking <b style={{ fontWeight: 600, color: color.ink }}>{checking}</b>{stageIndex === 0 && check ? ` · ${check.done + 1} of ${check.total}` : ''}</>}
+                  Checking <b style={{ fontWeight: 600, color: color.ink }}>{checking}</b>{stageIndex === 0 && check ? ` · ${check.done + 1} of ${check.total}` : ''}
                 </span>
                 <span style={{ flex: 'none', font: t(500, 13, 20), color: color.inkMuted }}>{elapsed}s</span>
               </div>
             </div>
+            )}
 
             <div style={{ display: 'flex', flexDirection: 'column', border: `1px solid ${color.border}`, borderRadius: radius.sm }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, padding: '8px 14px', borderBottom: '1px solid #F0F1F3', font: t(600, 11, 16), letterSpacing: tracking.eyebrow, textTransform: 'uppercase', color: color.inkMuted }}>
+                <span>What was checked</span>
+                <span>Checks run</span>
+              </div>
               {RUN_STEPS.map(({ label, count }, i) => {
                 const doneUpTo = stage === 'done' ? RUN_STEPS.length : position.row;
                 const finished = i < doneUpTo ? count : i === doneUpTo ? position.doneInRow : 0;
@@ -304,22 +323,20 @@ export function AuditDialog({
                   <div key={label} style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '8px 14px', borderBottom: i < RUN_STEPS.length - 1 ? '1px solid #F0F1F3' : 'none' }}>
                     <span style={{ display: 'inline-flex', width: 18, height: 18, alignItems: 'center', justifyContent: 'center', color: done ? color.blue : active ? color.ink : '#A1A6AE' }}>
                       {done ? (
-                        <span data-tick style={{ width: 18, height: 18, borderRadius: radius.sm, background: color.blue, display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}>
-                          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                            <path d="m5 13 4 4L19 7" />
-                          </svg>
-                        </span>
+                        <svg data-tick width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                          <path d="m5 13 4 4L19 7" />
+                        </svg>
                       ) : active ? (
                         <svg data-spin width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true">
                           <path d="M12 3a9 9 0 1 0 9 9" />
                         </svg>
                       ) : (
-                        <span style={{ width: 18, height: 18, borderRadius: radius.sm, boxShadow: `inset 0 0 0 1.5px ${color.borderStrong}` }} />
+                        <span style={{ width: 6, height: 6, borderRadius: '50%', background: color.borderStrong }} />
                       )}
                     </span>
                     <span style={{ font: t(500, 14, 20), color: i <= doneUpTo ? color.ink : color.inkMuted }}>{label}</span>
                     <span data-step-count style={{ marginLeft: 'auto', font: t(500, 12, 20), fontVariantNumeric: 'tabular-nums', color: color.inkMuted }}>
-                      {finished}/{count}
+                      {stage === 'done' ? `${count} run` : `${finished} of ${count}`}
                     </span>
                   </div>
                 );
@@ -338,15 +355,6 @@ export function AuditDialog({
 
             {stage === 'done' && result && (
               <div data-done style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, background: color.bgSubtle, borderRadius: radius.sm, padding: '14px 16px' }}>
-                  <span style={{ font: t(600, 14, 20), color: color.ink }}>Your score</span>
-                  <span style={{ font: t(500, 24, 1), letterSpacing: tracking.tight, color: color.ink }}>
-                    {result.overall ?? '—'}
-                    <span style={{ font: t(600, 13, 1), color: color.inkMuted }}>
-                      {result.overall == null ? ' · not scored' : `/100 · ${result.band}`}
-                    </span>
-                  </span>
-                </div>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
                   <button type="button" data-cta="primary" onClick={() => router.push(`/report/${result.id}`)} style={primaryWide}>
                     View the report

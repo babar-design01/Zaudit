@@ -52,7 +52,7 @@ const within = (a: number, b: number) => Math.abs(a - b) <= 0.1 * Math.max(a, b,
 const q = (s: string, n = 60) => `"${s.length > n ? s.slice(0, n - 1) + '…' : s}"`;
 
 /** Forms a user can act on in the first screen — search boxes are not forms in this sense. */
-const actionForms = (u: UxFacts) => u.forms.filter((f) => f.inView && !f.search);
+const actionForms = (u: UxFacts) => u.forms.filter((f) => f.onPage && !f.search);
 
 const fieldName = (f: { visibleLabel: string | null; placeholder: string; nameAttr: string | null; type: string }) =>
   f.visibleLabel || f.placeholder || f.nameAttr || f.type;
@@ -569,7 +569,7 @@ const UX_014: Evaluator = (ctx) => {
   const ruleId = 'UX-014';
   const u = ux(ctx, ruleId);
   if (!u.ok) return u.outcome;
-  const withPlaceholder = u.value.fields.filter((f) => f.placeholder && !f.honeypot && f.inView);
+  const withPlaceholder = u.value.fields.filter((f) => f.placeholder && !f.honeypot && f.onPage);
   if (!withPlaceholder.length) return notApplicable(ruleId, 'No field with placeholder text on the first screen.');
   const instances: Instance[] = [];
   for (const f of withPlaceholder) {
@@ -638,7 +638,9 @@ const UX_015: Evaluator = (ctx) => {
       if (inst) instances.push(inst);
     }
   }
-  if (instances.length) return { ruleId, status: 'fail', instances, checked: matched };
+  // One navigation marking the page is enough: a second menu repeating the link
+  // need not mark it too.
+  if (instances.length && !marked) return { ruleId, status: 'fail', instances, checked: matched };
   if (marked) {
     return {
       ruleId,

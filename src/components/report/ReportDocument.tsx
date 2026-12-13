@@ -1,10 +1,11 @@
 'use client';
 
-import type { CSSProperties } from 'react';
+import type { CSSProperties, ReactNode } from 'react';
 import { VIEWPORT } from '@/lib/audit/contract';
 import type { AuditResult, Finding } from '@/lib/audit/types';
+import { mergeByRule } from '@/lib/audit/issues';
 import { color, layout, radius, t, tracking } from '@/design/tokens';
-import { ReportPriorities, ReportTakeaways } from './ReportDetails';
+import { ReportManualChecks, ReportPriorities, ReportTakeaways } from './ReportDetails';
 
 /**
  * The report, from `design/Report.dc.html`.
@@ -56,30 +57,9 @@ function displayOrder(r: AuditResult): Finding[] {
   const rank = (f: Finding) =>
     f.expert?.bucket === 'idea' ? -9 :f.nielsen + (f.expert?.bucket === 'fix' ? 0.25 : 0) - (backstage(f) ? 1.5 : 0);
   const tie = (f: Finding) => ranked.get(f.id) ?? 99;
-  return byRule(r.findings).sort((a, b) => rank(b) - rank(a) || tie(a) - tie(b) || b.evidence.length - a.evidence.length);
+  return mergeByRule(r.findings).sort((a, b) => rank(b) - rank(a) || tie(a) - tie(b) || b.evidence.length - a.evidence.length);
 }
 
-/**
- * One slide per rule. The engine keeps a root cause per component so each is
- * deducted once, but a reader should meet "targets are too small" once, with
- * every place it happens.
- */
-function byRule(findings: Finding[]): Finding[] {
-  const out: Finding[] = [];
-  const first = new Map<string, Finding>();
-  for (const f of findings) {
-    const held = f.source === 'expert' ? undefined : first.get(f.ruleId);
-    if (!held) {
-      const copy = { ...f, evidence: [...f.evidence] };
-      if (f.source !== 'expert') first.set(f.ruleId, copy);
-      out.push(copy);
-      continue;
-    }
-    held.evidence.push(...f.evidence);
-    if (f.nielsen > held.nielsen) held.nielsen = f.nielsen;
-  }
-  return out;
-}
 
 /** An idea is not a fault, so it does not wear a severity. */
 function tagOf(f: Finding): { name: string; tone: string } {
@@ -120,19 +100,24 @@ function summarySentence(r: AuditResult, findings: Finding[]): string {
   const found = findings.length;
   const checked = r.coverage.assessed;
   const critical = findings.filter((f) => sevOf(f.nielsen) === 4).length;
+  const major = findings.filter((f) => sevOf(f.nielsen) === 3).length;
   const lead =
     r.overall == null
       ? 'We could not measure enough of this page to score it.'
-      : r.overall >= 90
+      : critical > 0
+        ? `${critical === 1 ? 'One issue on this page stops' : `${critical} issues on this page stop`} some visitors, so fix ${critical === 1 ? 'it' : 'them'} first.`
+        : r.overall >= 90 && major === 0
         ? 'Your page is in very good shape.'
         : r.overall >= 70
-          ? 'Your page is in good shape.'
+          ? major > 0
+            ? 'Your page is in good shape, with a few things worth fixing.'
+            : 'Your page is in good shape.'
           : r.overall >= 50
             ? 'Your page works, but some things get in the way.'
             : 'Several things on this page get in visitors’ way.';
   const read = r.expert?.ran ? ', read the page the way an auditor would,' : '';
   const tail = found === 0 ? `${read} and found nothing to fix.` : `${read} and found ${found} to change.`;
-  const crit = found === 0 ? '' : critical === 0 ? ' None of them is critical.' : ` ${critical === 1 ? 'One is' : `${critical} are`} critical.`;
+  const crit = found === 0 || critical > 0 ? '' : ' None of them is critical.';
   return `${lead} We checked ${checked} things${tail}${crit}`;
 }
 
@@ -166,8 +151,9 @@ function Cover({ result, findings }: { result: AuditResult; findings: Finding[] 
 
             <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: 16 }}>
-                <Figure n={result.coverage.assessed} label="Things checked" sub={owed ? `${owed} more need a person to look at them` : 'Nothing left for a person to check'} />
-                <Figure n={issues} label={issues === 1 ? 'Issue found' : 'Issues found'} sub={expert ? `${issues - expert} measured · ${expert} from the expert review` : `${passed} check${passed === 1 ? '' : 's'} passed`} />
+                <Figure n={result.coverage.assessed} label="Things checked" sub={`${passed} passed`} />
+                <Figure n={issues} label={issues === 1 ? 'Issue found' : 'Issues found'} sub={expert ? `${issues - expert} measured · ${expert} from the expert review` : 'Ranked by what to fix first'} />
+                <Figure n={owed} label="Need a person" sub={owed ? <a href="#manual-checks" style={{ color: 'inherit' }}>See what to check by hand</a> : 'Nothing left to check by hand'} />
               </div>
 
               {issues > 0 && (
@@ -211,9 +197,9 @@ function Cover({ result, findings }: { result: AuditResult; findings: Finding[] 
   );
 }
 
-function Figure({ n, label, sub }: { n: number; label: string; sub: string }) {
+function Figure({ n, label, sub }: { n: number; label: string; sub: ReactNode }) {
   return (
-    <div style={{ flex: '1 1 240px', minWidth: 0, background: color.bgSubtle, borderRadius: radius.lg, padding: 20, display: 'flex', alignItems: 'center', gap: 16 }}>
+    <div style={{ flex: '1 1 200px', minWidth: 0, background: color.bgSubtle, borderRadius: radius.lg, padding: 20, display: 'flex', alignItems: 'center', gap: 16 }}>
       <span style={{ font: t(500, 44, 1), letterSpacing: '-0.04em', color: color.ink }}>{n}</span>
       <span style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
         <span style={{ font: t(600, 16, 22), color: color.ink }}>{label}</span>
@@ -315,6 +301,14 @@ type Story = { issue: string; impact: string; solution: string };
  * the business, what to do. An expert finding is written that way already; a
  * measured one is put together from its evidence, rationale and fix.
  */
+/** A fix's first line, carried on while it ends in a colon, so "Use this:" keeps what it introduces. */
+function leadOf(fix: string): string {
+  const lines = fix.split('\n').map((l) => l.trim()).filter(Boolean);
+  let out = lines[0] ?? '';
+  for (let i = 1; out.endsWith(':') && i < lines.length; i += 1) out += ' ' + lines[i];
+  return out;
+}
+
 function storyOf(f: Finding): Story {
   if (f.expert) return { issue: f.expert.issue, impact: f.expert.impact, solution: f.expert.solution };
   const more = f.evidence.length - 1;
@@ -322,7 +316,7 @@ function storyOf(f: Finding): Story {
   return {
     issue: more > 0 ? `${first} The same in ${more} more ${more === 1 ? 'place' : 'places'}.` : first,
     impact: plain(f.rationale),
-    solution: plain(f.fix.split('\n')[0]),
+    solution: plain(leadOf(f.fix)),
   };
 }
 
@@ -516,6 +510,7 @@ export function ReportDocument({ result }: { result: AuditResult }) {
       ) : (
         findings.map((f, i) => <IssueSlide key={f.id} finding={f} index={i + 1} total={findings.length} page={result.screenshot} host={host} />)
       )}
+      <ReportManualChecks result={result} />
     </article>
   );
 }

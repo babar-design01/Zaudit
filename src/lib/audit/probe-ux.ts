@@ -36,6 +36,7 @@ export type UxField = {
   selector: string;
   box: Box;
   inView: boolean;
+  onPage: boolean;
   type: string;
   nameAttr: string | null;
   /** Text a sighted user can read as the label while typing, or null. */
@@ -430,6 +431,7 @@ export function collectUxFacts(): UxFacts {
       selector: Z.selectorOf(el),
       box: Z.boxOf(el),
       inView: Z.inView(Z.boxOf(el)),
+      onPage: Z.onPage(Z.boxOf(el)),
       type,
       nameAttr: el.getAttribute('name'),
       visibleLabel: labelText || null,
@@ -563,8 +565,9 @@ export function collectUxFacts(): UxFacts {
     }
     return parts.join(' / ');
   };
+  // A footer's link list is a sitemap, not where-am-I navigation.
   const navs: NavFact[] = all('nav, [role="navigation"]')
-    .filter((n) => shown(n) && Z.inView(Z.boxOf(n)))
+    .filter((n) => shown(n) && Z.inView(Z.boxOf(n)) && !n.closest('footer, [role="contentinfo"]'))
     .slice(0, 4)
     .map((n) => {
       const items = all<HTMLAnchorElement>('a[href]', n)
@@ -574,7 +577,8 @@ export function collectUxFacts(): UxFacts {
           return {
             ...Z.ref(a),
             href,
-            matches: !href.startsWith('#') && here(href) === current,
+            // "/#pricing" jumps within this page; it is not a link to the page itself.
+            matches: !href.includes('#') && here(href) === current,
             ariaCurrent: a.getAttribute('aria-current') ?? a.parentElement?.getAttribute('aria-current') ?? null,
             look: lookOf(a),
             activeClass: /\b(active|current|selected|is-active)\b/i.test((a.className || '') + ' ' + (a.parentElement?.className || '')),

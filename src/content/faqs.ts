@@ -12,7 +12,7 @@
 export const FAQS = [
   {
     q: 'How does ProCurveUX analyse my website?',
-    a: "ProCurveUX loads your site in a real browser at desktop and mobile sizes, interacts with it, and checks every page against 120+ rules drawn from UX laws, Nielsen's usability heuristics, visual design principles and WCAG 2.2 accessibility guidelines. Each finding is tied to a specific element with a screenshot and a fix.",
+    a: "ProCurveUX loads your site in a real browser at desktop and mobile sizes, interacts with it, and checks every page against 100+ criteria drawn from UX laws, Nielsen's usability heuristics, visual design principles and WCAG 2.2 accessibility guidelines. Each finding is tied to a specific element with a screenshot and a fix.",
   },
   {
     q: 'How accurate are the findings?',

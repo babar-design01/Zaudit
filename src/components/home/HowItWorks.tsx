@@ -12,7 +12,7 @@ const STEPS = [
   },
   {
     title: 'We analyse the experience',
-    body: "Every page is checked against 120+ UX laws, Nielsen's heuristics, visual design principles and WCAG 2.2 accessibility rules.",
+    body: "Every page is checked against 100+ criteria drawn from UX laws, Nielsen's heuristics, visual design principles and WCAG 2.2.",
   },
   {
     title: "See what's getting in the way",

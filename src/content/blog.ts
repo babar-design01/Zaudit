@@ -68,7 +68,9 @@ export type Post = {
 /** `note` follows the publisher: a date, or what the source covers. */
 export type Source = { title: string; publisher: string; url: string; note?: string };
 
-export type Cover = 'coverage' | 'browser' | 'conversion' | 'lawsuits' | 'wcag22' | 'contrast' | 'targets' | 'layoutshift' | 'heuristics' | 'zeeframes';
+export type Cover =
+  | 'coverage' | 'browser' | 'conversion' | 'lawsuits' | 'wcag22' | 'contrast' | 'targets' | 'layoutshift' | 'heuristics' | 'zeeframes'
+  | 'scoring' | 'goals' | 'manual' | 'fullpage' | 'keyboard';
 
 /** A cover's picture for an article that has a headline figure: see BARS in components/blog/BlogCover. */
 export type CoverBars = { title: string; chip: string; rows: { label: string; value: string; share: number; strong?: boolean }[] };
@@ -814,14 +816,14 @@ export const POSTS: Post[] = [
         items: [
           'The page loads in a real Chromium browser at two sizes: desktop (1440×900) and mobile (390×844).',
           { lead: "It's used like a visitor would use it.", text: 'ProCurveUX scrolls the page, hovers over interactive elements, tabs through with the keyboard and records Core Web Vitals as the page loads.' },
-          "Every result is checked against 120+ rules from UX laws, Nielsen's 10 heuristics, visual design principles and WCAG 2.2 AA.",
+          "Every result is checked against 100+ criteria from UX laws, Nielsen's 10 heuristics, visual design principles and WCAG 2.2 AA.",
           'Each finding comes with evidence: a screenshot with the element highlighted, its CSS selector and the pages it appears on.',
           "Fixes are ranked by your goal, whether that's sign-ups, demo bookings, checkout or support deflection.",
         ],
       },
       {
         type: 'p',
-        text: "We're also clear about the limits. About two-thirds of our rules are tested automatically. The rest, such as brand fit, copy tone and multi-page task flows, are flagged for your review with a short checklist. (We cover this split in detail in [What can an automated UX audit really catch?](/blog/automated-ux-audit))",
+        text: "We're also clear about the limits. About four in five of our criteria are tested automatically. The rest, such as brand fit, copy tone and multi-page task flows, are flagged for your review with a short checklist. (We cover this split in detail in [What can an automated UX audit really catch?](/blog/automated-ux-audit))",
       },
 
       { type: 'h2', text: 'Key takeaways' },
@@ -916,7 +918,7 @@ export const POSTS: Post[] = [
     body: [
       {
         type: 'answer',
-        text: 'An automated UX audit can reliably catch measurable problems such as low contrast, missing labels, small tap targets, layout shift and slow interactions. It cannot judge brand fit, copy tone, or whether a multi-step flow makes sense for your users. At ProCurveUX, about two-thirds of our 120+ rules are checked automatically in a real browser. The rest are flagged for a human, with a short checklist. Any tool that claims 100% coverage is overselling.',
+        text: 'An automated UX audit can reliably catch measurable problems such as low contrast, missing labels, small tap targets, layout shift and slow interactions. It cannot judge brand fit, copy tone, or whether a multi-step flow makes sense for your users. At ProCurveUX, about four in five of our 100+ criteria are checked automatically in a real browser. The rest are flagged for a human, with a short checklist. Any tool that claims 100% coverage is overselling.',
       },
       {
         type: 'p',
@@ -1091,12 +1093,12 @@ export const POSTS: Post[] = [
       { type: 'h2', text: 'The ProCurveUX coverage map' },
       {
         type: 'p',
-        text: "ProCurveUX checks every site against 120+ rules drawn from UX laws, Nielsen's 10 usability heuristics, visual design principles and WCAG 2.2 AA. About two-thirds of those rules are tested automatically. The rest are flagged for manual review, and every report says which is which.",
+        text: "ProCurveUX checks every site against 100+ criteria drawn from UX laws, Nielsen's 10 usability heuristics, visual design principles and WCAG 2.2 AA. About four in five of those criteria are tested automatically. The rest are flagged for manual review, and every report says which is which.",
       },
       { type: 'p', text: 'We split the work into three layers:' },
       {
         type: 'table',
-        caption: 'How ProCurveUX tests its 120+ rules',
+        caption: 'How ProCurveUX tests its 100+ criteria',
         head: ['Layer', 'What it covers', "How it's tested", 'Examples'],
         rows: [
           ['1. Measured rules', 'Fixed pass/fail checks on every element', 'Computed from the rendered page', 'Contrast, labels, alt text, tap targets, heading structure'],
@@ -1104,7 +1106,7 @@ export const POSTS: Post[] = [
           ['3. Human review', 'Judgement calls that depend on your brand, users and goals', 'Flagged in the report with a 20-minute checklist', 'Brand fit, copy tone, multi-page task flows'],
         ],
       },
-      { type: 'p', text: 'Layers 1 and 2 together make up roughly two-thirds of our rules. Layer 3 is the remaining third.' },
+      { type: 'p', text: 'Layers 1 and 2 together make up about four in five of our criteria. Layer 3 is the rest: 18 criteria that need a person.' },
       { type: 'p', text: 'Three design choices follow from this map:' },
       {
         type: 'list',
@@ -1140,7 +1142,7 @@ export const POSTS: Post[] = [
           "Six error types, all machine-detectable, account for 96% of detected accessibility errors on the web's top million home pages (WebAIM, 2026).",
           'Screenshots miss interaction problems. GPT-4 found 26% of issues in a screenshot but only 14% of those on the live page (Baymard, 2023).',
           'AI is not yet reliable for judgement calls. Published tests show accuracy of 20% (GPT-4, 2023) to 50–75% (AI tools, 2025).',
-          'ProCurveUX automates about two-thirds of its 120+ rules in a real browser and flags the remaining third for human review.',
+          'ProCurveUX automates about four in five of its 100+ criteria in a real browser and flags the rest for human review.',
           'The safest audit combines automated checks, real-browser interaction testing and a short human review.',
         ],
       },

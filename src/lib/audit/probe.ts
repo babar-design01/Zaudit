@@ -20,7 +20,10 @@ export type ElRef = {
   selector: string;
   tag: string;
   box: Box;
+  /** On the first screen. */
   inView: boolean;
+  /** Anywhere on the page, down to the audited depth. */
+  onPage: boolean;
   snippet: string;
   text: string;
 };
@@ -49,7 +52,7 @@ export type StyleSnap = {
  * were authored in — `oklab(...)`, `color(display-p3 ...)` — and only the pixel
  * is guaranteed to be sRGB.
  */
-export function installHelpers(opts: { vw: number; vh: number }) {
+export function installHelpers(opts: { vw: number; vh: number; ph?: number }) {
   const w = window as any;
   if (w.__zx) return true;
 
@@ -113,6 +116,15 @@ export function installHelpers(opts: { vw: number; vh: number }) {
     return ix * iy >= 0.4 * Math.min(b.w * b.h, opts.vw * opts.vh);
   };
 
+  /** Anywhere on the page down to the audited depth: some of it is inside the page's width and that depth. */
+  const onPage = (b: { x: number; y: number; w: number; h: number }) => {
+    if (b.w <= 0 || b.h <= 0) return false;
+    const ph = opts.ph ?? opts.vh;
+    const ix = Math.min(b.x + b.w, opts.vw) - Math.max(b.x, 0);
+    const iy = Math.min(b.y + b.h, ph) - Math.max(b.y, 0);
+    return ix > 0 && iy > 0;
+  };
+
   const text = (el: Element) => ((el as HTMLElement).innerText ?? el.textContent ?? '').replace(/\s+/g, ' ').trim();
 
   const ref = (el: Element) => {
@@ -123,6 +135,7 @@ export function installHelpers(opts: { vw: number; vh: number }) {
       tag: el.tagName.toLowerCase(),
       box: b,
       inView: inView(b),
+      onPage: onPage(b),
       snippet: (el.outerHTML || '').replace(/\s+/g, ' ').slice(0, 200),
       text: text(el).slice(0, 140),
     };
@@ -297,6 +310,7 @@ export function installHelpers(opts: { vw: number; vh: number }) {
     selectorOf,
     boxOf,
     inView,
+    onPage,
     text,
     ref,
     visible,
@@ -479,6 +493,14 @@ export type MotionFact = {
   sheet: string;
 };
 
+/** Something that answers a click but that Tab never reaches. */
+export type DeadClickFact = ElRef & {
+  name: string;
+  /** How it shows it is clickable: an onclick attribute, or only a pointer cursor. */
+  how: 'onclick' | 'pointer';
+  role: string | null;
+};
+
 export type PageFacts = {
   url: string;
   dir: 'ltr' | 'rtl';
@@ -497,6 +519,8 @@ export type PageFacts = {
   links: LinkFact[];
   interactive: InteractiveFact[];
   colorGroups: ColorGroup[];
+  /** Clickable elements that cannot take keyboard focus. */
+  deadClicks: DeadClickFact[];
   media: MediaFact[];
   motion: MotionFact[];
   reducedMotionRule: boolean;
@@ -707,7 +731,7 @@ export function collectFacts(): PageFacts {
       href: a.getAttribute('href') || '',
       ariaLabel: !!(a.getAttribute('aria-label') || a.getAttribute('aria-labelledby')),
     }))
-    .filter((l) => l.inView);
+    .filter((l) => l.onPage);
 
   const interactive: InteractiveFact[] = all(
     'a[href], button, input[type="checkbox"], input[type="radio"], input[type="submit"], input[type="button"], select, summary, [role="button"], [role="link"], [role="checkbox"], [role="switch"], [role="tab"]',
@@ -726,7 +750,29 @@ export function collectFacts(): PageFacts {
         Z.text(parent).length > Z.text(el).length + 20;
       return { ...Z.ref(el), name: Z.nameOf(el), href: el.getAttribute('href'), inline };
     })
-    .filter((x) => x.inView);
+    .filter((x) => x.onPage);
+
+  /* ---- clickable, but not by keyboard ------------------------------ */
+  // A div or span with a click handler is invisible to Tab unless it is given
+  // tabindex. An onclick attribute is proof of a handler; a pointer cursor on
+  // something that is not a control is a strong hint, and is held to review.
+  const NATIVE = 'a[href], button, input, select, textarea, summary, label, option, iframe, video, audio, [contenteditable="true"]';
+  const deadClicks: DeadClickFact[] = [];
+  for (const el of all('body *')) {
+    if (deadClicks.length >= 40) break;
+    if (el.matches(NATIVE) || el.closest('a[href], button, label, summary')) continue;
+    const onclick = el.hasAttribute('onclick');
+    const pointer = getComputedStyle(el).cursor === 'pointer' && (!el.parentElement || getComputedStyle(el.parentElement).cursor !== 'pointer');
+    if (!onclick && !pointer) continue;
+    // A wrapper around a real control is not the thing being clicked.
+    if (el.querySelector(NATIVE)) continue;
+    const tab = el.getAttribute('tabindex');
+    if (tab != null && Number(tab) >= 0) continue;
+    if (!Z.visible(el) || Z.srOnly(el)) continue;
+    const b = Z.boxOf(el);
+    if (!Z.onPage(b) || b.w < 8 || b.h < 8 || b.w * b.h > 0.5 * window.innerWidth * window.innerHeight) continue;
+    deadClicks.push({ ...Z.ref(el), name: Z.nameOf(el).slice(0, 80), how: onclick ? 'onclick' : 'pointer', role: el.getAttribute('role') });
+  }
 
   /* ---- colour-only groups ------------------------------------------ */
   const KEY = /(status|legend|badge|dot|indicator|state|valid|invalid|error|success|warning|danger|online|offline|severity|priority)/i;
@@ -742,7 +788,7 @@ export function collectFacts(): PageFacts {
     const first = sig(kids[0]);
     if (!kids.every((k) => sig(k) === first)) continue;
     const cBox = Z.boxOf(container);
-    if (!Z.inView(cBox)) continue;
+    if (!Z.onPage(cBox)) continue;
     const items = kids.map((k) => {
       const s = getComputedStyle(k);
       let c = Z.rgba(s.backgroundColor);
@@ -951,6 +997,7 @@ export function collectFacts(): PageFacts {
     animatedSources,
     palette,
     focusableCount: focusables.length,
+    deadClicks,
     modalOpen: !!modal,
     bodyText: (document.body?.innerText || '').replace(/\s+/g, ' ').trim().slice(0, 4000),
     docHeight: Math.max(html.scrollHeight, document.body?.scrollHeight || 0),

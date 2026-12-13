@@ -31,11 +31,11 @@ export function reportMarkdown(result: AuditResult): string {
   out.push('');
   out.push('## Pillars');
   out.push('');
-  out.push('| Pillar | Score | Band | Pass | Partial | Fail | For a reviewer | Weight |');
+  out.push('| Pillar | Score | Band | Pass | Partial | Fail | For a reviewer | Goal weight (order only) |');
   out.push('| --- | --- | --- | --- | --- | --- | --- | --- |');
   for (const p of result.pillars) {
     out.push(
-      `| ${p.name} | ${p.score ?? '—'} | ${p.band ?? '—'} | ${p.counts.pass} | ${p.counts.partial} | ${p.counts.fail} | ${p.counts.not_assessed} | ×${p.weight} |`,
+      `| ${p.name}${p.inScore === false ? ' (outside the score)' : ''} | ${p.score ?? '—'} | ${p.band ?? '—'} | ${p.counts.pass} | ${p.counts.partial} | ${p.counts.fail} | ${p.counts.not_assessed} | ×${p.weight} |`,
     );
   }
 

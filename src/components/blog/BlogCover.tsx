@@ -23,6 +23,11 @@ const LAYOUTS: Record<Cover, [string, string, string, string]> = {
   layoutshift: ['right:-6%;top:-40%', 'left:-14%;top:-24%', 'right:24%;bottom:-44%', 'left:4%;bottom:-30%'],
   heuristics: ['left:-16%;top:-14%', 'right:14%;top:-44%', 'right:-12%;bottom:-32%', 'left:20%;bottom:-38%'],
   zeeframes: ['right:-14%;top:-26%', 'left:12%;top:-42%', 'left:-18%;bottom:-24%', 'right:18%;bottom:-40%'],
+  scoring: ['left:-10%;top:-38%', 'right:-16%;top:-4%', 'left:24%;bottom:-42%', 'right:10%;bottom:-32%'],
+  goals: ['right:12%;top:-40%', 'left:-18%;top:-8%', 'right:-12%;bottom:-30%', 'left:16%;bottom:-40%'],
+  manual: ['left:26%;top:-42%', 'right:-18%;top:-16%', 'left:-12%;bottom:-28%', 'right:22%;bottom:-40%'],
+  fullpage: ['right:-8%;top:-36%', 'left:-16%;top:-18%', 'right:26%;bottom:-42%', 'left:6%;bottom:-32%'],
+  keyboard: ['left:-14%;top:-20%', 'right:16%;top:-42%', 'right:-10%;bottom:-30%', 'left:22%;bottom:-36%'],
 };
 
 const toStyle = (s: string): CSSProperties =>
@@ -37,9 +42,9 @@ const tiny: CSSProperties = { font: '600 10px/14px var(--font-sans)', letterSpac
 
 /** The three layers of the coverage map, with roughly the share of rules in each. */
 const LAYERS = [
-  { label: 'Measured', how: 'Auto', share: 38, fill: 'var(--blue)', dashed: false },
-  { label: 'Interaction-tested', how: 'Browser', share: 29, fill: '#7F8CFF', dashed: false },
-  { label: 'Human review', how: 'You', share: 33, fill: '#EEF1F7', dashed: true },
+  { label: 'Measured', how: 'Auto', share: 46, fill: 'var(--blue)', dashed: false },
+  { label: 'Interaction-tested', how: 'Browser', share: 36, fill: '#7F8CFF', dashed: false },
+  { label: 'Human review', how: 'You', share: 18, fill: '#EEF1F7', dashed: true },
 ];
 
 /** A small page: a heading bar, two text lines and a button. */
@@ -146,8 +151,8 @@ function Motif({ cover }: { cover: Cover }) {
   return (
     <div style={{ ...card, padding: '18px 20px', display: 'flex', flexDirection: 'column', gap: '12px', width: '250px' }}>
       <span style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px' }}>
-        <span style={{ ...tiny, color: '#3A3D44' }}>Coverage · 120+ rules</span>
-        <span style={{ ...tiny, color: 'var(--accent-fg)', background: '#E8F0FE', padding: '2px 6px', borderRadius: '2px' }}>≈ ⅔ auto</span>
+        <span style={{ ...tiny, color: '#3A3D44' }}>Coverage · 100+ criteria</span>
+        <span style={{ ...tiny, color: 'var(--accent-fg)', background: '#E8F0FE', padding: '2px 6px', borderRadius: '2px' }}>≈ ⅘ auto</span>
       </span>
       <span style={{ display: 'flex', gap: '2px', height: '10px' }}>
         {LAYERS.map((l) => (

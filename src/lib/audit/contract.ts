@@ -88,6 +88,16 @@ export const DEFAULT_CONFIDENCE_FLOOR = 0.75;
  */
 export const VIEWPORT = { width: 1440, height: 900 } as const;
 
+/**
+ * How far down the page evidence may sit. Accessibility, forms, links and
+ * content are checked down the whole page to this depth. The full-page capture
+ * the report crops pictures from is shorter (FULL_PAGE_MAX in browser.ts), so a
+ * finding further down is reported without a picture. Checks about the
+ * first impression (what is above the fold, the hierarchy of the first screen)
+ * still look at the first screen only.
+ */
+export const PAGE_MAX_HEIGHT = 16000;
+
 /* ------------------------------------------------------------------- rules */
 
 export type RuleDef = {

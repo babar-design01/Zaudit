@@ -23,7 +23,7 @@ export function AuditScanner({ host, image, label, finished }: { host: string; i
       <div style={{ position: 'relative', flex: 1, minHeight: 0, overflow: 'hidden' }}>
         {image ? (
           // eslint-disable-next-line @next/next/no-img-element -- a data URL from the audit stream
-          <img data-scan-image src={image} alt={`The first screen of ${host}`} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', objectPosition: 'top' }} />
+          <img data-scan-image src={image} alt={`The first screen of ${host}`} style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: 'auto', display: 'block' }} />
         ) : (
           <div aria-hidden="true" style={{ position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', gap: 12, padding: 20 }}>
             {['38%', '82%', '64%', '100%', '100%', '72%'].map((width, i) => (
@@ -38,9 +38,11 @@ export function AuditScanner({ host, image, label, finished }: { host: string; i
           </span>
         )}
 
+        {!finished && label && (
         <span style={{ position: 'absolute', left: 10, bottom: 10, maxWidth: 'calc(100% - 20px)', padding: '4px 10px', overflow: 'hidden', whiteSpace: 'nowrap', textOverflow: 'ellipsis', borderRadius: radius.sm, background: color.action, color: color.onAction, font: t(500, 12, 18) }}>
           {label}
         </span>
+        )}
       </div>
     </div>
   );

@@ -1,12 +1,13 @@
 import { PILLARS } from './catalog';
 import type { ContractFinding } from './contract';
-import { band, passRate, weightsFor, type Band, type GoalDef, type PillarDef, type Severity, type Verdict } from './framework';
+import { band, inScore, passRate, rankWeights, type Band, type GoalDef, type PillarDef, type Severity, type Verdict } from './framework';
 import type { CriterionReport } from './evaluate';
 
 /**
  * Scoring, in the framework's order: a criterion is pass, partial or fail; a
- * pillar is the weighted pass rate of its criteria; the overall score is the
- * pillar scores under the goal's weights.
+ * pillar is the pass rate of its criteria; the overall score is the average of
+ * the eight design pillars at equal weight. The goal does not touch the score:
+ * it only weights the "Fix first" ranking.
  *
  * Criteria that did not apply, or could not be assessed, are left out of the
  * fraction rather than counted either way — a score should say how much of what
@@ -19,6 +20,9 @@ export type PillarScore = {
   question: string;
   standards: string[];
   optional: boolean;
+  /** Whether this pillar counts in the overall score. The optional pillars are reported beside it. */
+  inScore: boolean;
+  /** How much the audit's goal cares about this pillar: 2 or 1. Orders the findings, never the score. */
   weight: number;
   /** Null when nothing in this pillar could be assessed. */
   score: number | null;
@@ -58,12 +62,11 @@ export type Scoring = {
 };
 
 export function score(criteria: CriterionReport[], findings: ContractFinding[], goal: Pick<GoalDef, 'heavier' | 'toggles'>): Scoring {
-  const weights = weightsFor(goal, PILLARS as PillarDef[]);
+  const weights = rankWeights(goal, PILLARS as PillarDef[]);
   const confirmed = findings.filter((f) => f.status === 'confirmed');
 
   const pillars: PillarScore[] = [];
   for (const p of PILLARS) {
-    if (!(p.id in weights)) continue;
     const own = criteria.filter((c) => c.pillar === p.id);
     if (!own.length) continue;
     const counts: Record<Verdict, number> = { pass: 0, partial: 0, fail: 0, not_applicable: 0, not_assessed: 0 };
@@ -76,6 +79,7 @@ export function score(criteria: CriterionReport[], findings: ContractFinding[], 
       question: p.question,
       standards: p.standards,
       optional: !!p.optional,
+      inScore: inScore(p),
       weight: weights[p.id],
       score: s,
       band: s == null ? null : band(s),
@@ -85,9 +89,8 @@ export function score(criteria: CriterionReport[], findings: ContractFinding[], 
     });
   }
 
-  const scored = pillars.filter((p) => p.score != null);
-  const totalWeight = scored.reduce((a, p) => a + p.weight, 0);
-  const overall = totalWeight ? Math.round(scored.reduce((a, p) => a + p.score! * p.weight, 0) / totalWeight) : null;
+  const scored = pillars.filter((p) => p.inScore && p.score != null);
+  const overall = scored.length ? Math.round(scored.reduce((a, p) => a + p.score!, 0) / scored.length) : null;
 
   /* The five fixes worth doing first: severity × how often × what the goal weights. */
   const byPillar = new Map(pillars.map((p) => [p.id, p]));

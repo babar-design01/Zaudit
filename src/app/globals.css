@@ -11,7 +11,7 @@
   --border-strong: #d9dbdf;
   --ink: #0a0b0d;
   --ink-secondary: #3a3d44;
-  --ink-muted: #6b7280;
+  --ink-muted: #636a78; /* 4.8:1 on the tinted surfaces (#EEF1F7), not only on white */
   --action: #0a0b0d;
   --on-action: #ffffff;
   --action-outline: rgba(20, 60, 140, 0.35);
@@ -20,7 +20,7 @@
   --blue-tint: #edf4fe;
   --accent-fg: #0f55c0;
   --focus: #146ef5;
-  --critical: #e5484d;
+  --critical: #d4363b; /* 4.8:1 under white text, for badges and severity tags */
   --major: #c2410c;
   --on-critical: #ffffff;
   --glow-cyan: #a8f3ff;

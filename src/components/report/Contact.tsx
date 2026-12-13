@@ -4,6 +4,7 @@
 
 import { useState, type FormEvent } from 'react';
 import type { AuditResult } from '@/lib/audit/types';
+import { mergeByRule } from '@/lib/audit/issues';
 import { PLAN_CHOICES, paidPlan, planLabel, planMessage, planSummary, type PlanChoice } from '@/lib/plan-request';
 import { TURNSTILE_SITE_KEY, Turnstile } from './Turnstile';
 
@@ -48,7 +49,7 @@ export function Contact({ result, plan: initialPlan = null, page = false }: { re
       return;
     }
     const data = Object.fromEntries(new FormData(form).entries()) as Record<string, string>;
-    const about = result ? { reportId: result.id, reportUrl: window.location.href, host: hostOf(result.finalUrl), score: result.overall, findings: result.findings.length } : {};
+    const about = result ? { reportId: result.id, reportUrl: window.location.href, host: hostOf(result.finalUrl), score: result.overall, findings: mergeByRule(result.findings).length } : {};
     // The plan goes as its label ("Pro", "Not sure yet"), which is what the email shows.
     const planSent = data.plan ? planLabel(data.plan as PlanChoice) : '';
     const payload = { ...data, plan: planSent, ...about, captcha };
@@ -129,7 +130,7 @@ export function Contact({ result, plan: initialPlan = null, page = false }: { re
               {asksPlan && (
                 <div style={{ gridColumn: "1 / -1", display: "flex", flexDirection: "column", gap: "8px" }}>
                   <label htmlFor="c-plan" style={{ font: "600 14px/20px var(--font-sans)", color: "var(--ink)" }}>Plan (optional)</label>
-                  <select id="c-plan" name="plan" value={plan} onChange={(e) => setPlan(e.target.value as PlanChoice | '')} style={{ width: "100%", minHeight: "48px", border: "1px solid var(--border-strong)", borderRadius: "2px", background: "#FFFFFF", padding: "12px 14px", font: "400 15px/22px var(--font-sans)", color: "var(--ink)" }}>
+                  <select id="c-plan" name="plan" value={plan} onChange={(e) => setPlan(e.target.value as PlanChoice | '')} style={{ width: "100%", minHeight: "48px", border: "1px solid var(--border-strong)", borderRadius: "2px", padding: "12px 42px 12px 14px", font: "400 15px/22px var(--font-sans)", color: "var(--ink)", appearance: "none", WebkitAppearance: "none", cursor: "pointer", background: `#FFFFFF url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%236B7280' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 14px center` }}>
                     <option value="">No plan, just a question</option>
                     {PLAN_CHOICES.map((c) => (
                       <option key={c.value} value={c.value}>{c.label}</option>

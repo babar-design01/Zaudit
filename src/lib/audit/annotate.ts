@@ -5,8 +5,9 @@ import { SEVERITY_LABEL, type Annotation, type Finding } from './types';
 /**
  * Turning evidence into pictures.
  *
- * Every piece of element-level evidence already carries a box on the
- * first-screen capture. Here each becomes a crop around that box, with the box's
+ * Every piece of element-level evidence already carries a box in page
+ * coordinates. A box on the first screen is cropped from the first-screen
+ * capture; one further down, from the full-page capture taken at the same width. Here each becomes a crop around that box, with the box's
  * position inside the crop as percentages, so the interface draws the outline
  * and pin as DOM — crisp at any size, themed, and aligned without burning a
  * rectangle into the pixels.
@@ -24,10 +25,9 @@ const MAX_H = 460;
 const clamp = (n: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, n));
 const pct = (n: number) => n.toFixed(2) + '%';
 
-async function cropAround(image: Sharp, box: [number, number, number, number]) {
+async function cropAround(image: Sharp, box: [number, number, number, number], H: number = VIEWPORT.height) {
   const [bx, by, bw, bh] = box;
   const W = VIEWPORT.width;
-  const H = VIEWPORT.height;
   const left = clamp(Math.round(bx - PAD_X), 0, W - 1);
   const top = clamp(Math.round(by - PAD_Y), 0, H - 1);
   const width = clamp(Math.round(bw + PAD_X * 2), 16, W - left);
@@ -60,9 +60,13 @@ async function cropAround(image: Sharp, box: [number, number, number, number]) {
 export async function annotate(
   screenshot: Buffer,
   findings: Finding[],
-  { perFinding = 3, maxBytes = 6_000_000 }: { perFinding?: number; maxBytes?: number } = {},
+  { perFinding = 3, maxBytes = 6_000_000, full = null }: { perFinding?: number; maxBytes?: number; full?: { jpeg: Buffer; height: number } | null } = {},
 ): Promise<{ findings: Finding[]; pins: Annotation[] }> {
   const image = sharp(screenshot);
+  // Decoded once: the capture is tall, and a crop per finding would otherwise decode it each time.
+  const pixels = full ? await sharp(full.jpeg).raw().toBuffer({ resolveWithObject: true }).catch(() => null) : null;
+  const page = pixels ? sharp(pixels.data, { raw: { width: pixels.info.width, height: pixels.info.height, channels: pixels.info.channels } }) : null;
+  const onFirstScreen = (b: [number, number, number, number]) => b[1] + b[3] <= VIEWPORT.height + 1;
   const pins: Annotation[] = [];
   const seen = new Set<string>();
   const out: Finding[] = [];
@@ -96,7 +100,10 @@ export async function annotate(
       // shadow off the ramp. Each still gets its own picture; only the pins on
       // the overview are deduplicated, since two pins on one box is one pin.
       const key = e.bbox.join(',');
-      const crop = await cropAround(image, e.bbox).catch(() => null);
+      const first = onFirstScreen(e.bbox);
+      // Below the first screen and past the full capture, there is nothing to crop from.
+      if (!first && (!page || !full || e.bbox[1] >= full.height)) continue;
+      const crop = await (first ? cropAround(image, e.bbox) : cropAround(page!, e.bbox, full!.height)).catch(() => null);
       if (!crop) continue;
       bytes += crop.data.length;
       const drawable = { length: of };
@@ -120,7 +127,8 @@ export async function annotate(
         selector: e.selector,
       };
       byFinding.set(f.id, [...(byFinding.get(f.id) ?? []), a]);
-      if (!seen.has(key)) {
+      // The overview is the first screen, so only what is on it gets a pin there.
+      if (first && !seen.has(key)) {
         seen.add(key);
         pins.push(a);
       }

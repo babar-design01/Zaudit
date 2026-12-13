@@ -134,3 +134,36 @@ export function ReportPriorities({ result, findings }: { result: AuditResult; fi
     </section>
   );
 }
+
+/* ------------------------------------------------------ needs a person */
+
+/**
+ * The checks an automated pass cannot make from one page load, each with what a
+ * person should try and why it matters. Listed in full, so nobody reads the
+ * measured part as the whole audit.
+ */
+export function ReportManualChecks({ result }: { result: AuditResult }) {
+  const tasks = result.reviewerTasks ?? [];
+  if (!tasks.length) return null;
+  return (
+    <section id="manual-checks" style={{ background: color.bgSubtle, borderBottom: `1px solid ${color.border}` }}>
+      <div style={frame}>
+        <Intro eyebrow="Needs a person" title={`${tasks.length === 1 ? 'One check' : `${tasks.length} checks`} only a person can make`}>
+          These were not measured, so they are not in the score and not counted as passed. Each takes a few minutes with the live site.
+        </Intro>
+        <ol style={{ margin: '48px 0 0', padding: 0, listStyle: 'none', display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: 16 }}>
+          {tasks.map((x, i) => (
+            <li key={x.criterionId} style={{ minWidth: 0, padding: 24, borderRadius: radius.lg, background: color.surface, border: `1px solid ${color.border}`, display: 'flex', flexDirection: 'column', gap: 10 }}>
+              <span style={{ font: t(600, 12, 16), letterSpacing: tracking.eyebrow, textTransform: 'uppercase', color: color.inkMuted }}>
+                {String(i + 1).padStart(2, '0')} · {x.pillarName}
+              </span>
+              <h3 style={{ margin: 0, font: t(600, 17, 24), color: color.ink }}>{x.criterion}</h3>
+              <p style={{ margin: 0, font: t(400, 15, 24), color: color.inkSecondary }}>{x.task}</p>
+              <p style={{ margin: 0, font: t(400, 14, 22), color: color.inkMuted }}>{x.why}</p>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </section>
+  );
+}

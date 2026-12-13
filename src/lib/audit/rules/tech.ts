@@ -261,6 +261,7 @@ const PERF_007: Evaluator = (ctx) => {
   const missing = [
     !d.title && 'no <title>',
     d.title && d.title.length < 10 && `a title of only ${d.title.length} characters`,
+    d.title && d.title.length > 60 && `a title of ${d.title.length} characters, which search results cut off after about 60`,
     !d.description && 'no meta description',
     d.description && (d.description.length < 50 || d.description.length > 160) && `a meta description of ${d.description.length} characters`,
     !d.canonical && 'no canonical URL',
@@ -328,6 +329,8 @@ const PERF_008: Evaluator = (ctx) => {
         {
           confidence: 0.93,
           rootCause: 'reflow',
+          // The phone visit measures the same fault; only the worse of the two is reported.
+          defect: 'sideways-scroll',
           severity: overflow.overflowBy > 80 ? 'high' : 'medium',
           fixVars: { offenders: overflow.offenders.map((o) => o.selector).slice(0, 3).join(', ') },
         },

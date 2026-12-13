@@ -13,7 +13,7 @@ import { classifyBySignals } from '../src/lib/audit/classify';
 import type { ContractFinding, PageType, PageTypeResult, RuleOutcome } from '../src/lib/audit/contract';
 import { docFacts, parseHtml } from '../src/lib/audit/document';
 import { MISSING_CHECKS, ORPHAN_CHECKS } from '../src/lib/audit/catalog';
-import { evaluate, holdAssisted, type Evaluation } from '../src/lib/audit/evaluate';
+import { citesConformance, evaluate, holdAssisted, type Evaluation } from '../src/lib/audit/evaluate';
 import { GOALS, type GoalId, combineGoals, toggleGoal } from '../src/lib/audit/framework';
 import { applyReview, fixProblem, proseProblem, type ReviewReply } from '../src/lib/audit/review';
 import { score } from '../src/lib/audit/score';
@@ -55,6 +55,7 @@ const BAD = `<!doctype html><html><head><title>Home</title>
   <p><span class="spin">⟳</span> Loading</p>
   <div class="dots status"><span class="ok"></span><span class="bad"></span></div>
   <p><a class="tiny" href="/t1"></a><a class="tiny" href="/t2"></a></p>
+  <div onclick="void 0" style="display:inline-block;padding:12px 20px;background:#222;color:#fff">Get started</div>
 </body></html>`;
 
 const GOOD = `<!doctype html><html lang="en"><head><title>Pricing plans | Acme</title>
@@ -328,7 +329,7 @@ async function main() {
   const expectFail = [
     'ACC-001', 'ACC-002', 'ACC-003', 'ACC-004', 'ACC-005', 'ACC-007', 'ACC-008', 'ACC-009', 'ACC-010',
     'ACC-011', 'ACC-012', 'ACC-013', 'ACC-014', 'ACC-015', 'ACC-016', 'ACC-017', 'ACC-021', 'ACC-022',
-    'ACC-023', 'ACC-024',
+    'ACC-023', 'ACC-024', 'ACC-025',
   ];
   for (const id of expectFail) {
     const o = status(bad.ev, id);
@@ -514,6 +515,17 @@ async function main() {
   check('mobile findings are document-level, not boxed on the desktop shot', mob.ev.findings.filter((f) => f.ruleId.startsWith('MOB')).every((f) => f.evidence.every((e) => e.documentLevel)));
   const barShare = firing(mob.ev.findings, 'MOB-004')[0]?.evidence[0].fields.covered_share;
   check('MOB-004 reports the share of the screen covered', typeof barShare === 'string' && /%$/.test(String(barShare)), String(barShare));
+  check('one sideways-scroll fault is reported once, not by both the 320px and the phone check', [...firing(mob.ev.findings, 'PERF-008'), ...firing(mob.ev.findings, 'MOB-007')].length === 1);
+  for (const [name, r] of [['BAD', bad], ['UX_LANDING', land], ['MOBILE_BAD', mob]] as const) {
+    const keys = r.ev.findings.map((f) => `${f.ruleId}|${f.evidence.map((e) => e.selector).join(',')}`);
+    check(`${name}: no fault is reported twice`, new Set(keys).size === keys.length, keys.filter((k, i) => keys.indexOf(k) !== i).join('; '));
+  }
+  check('GOOD: every clickable element is reachable by keyboard', status(good.ev, 'ACC-025').status === 'pass', says(status(good.ev, 'ACC-025')));
+  for (const [name, r] of [['BAD', bad], ['UX_LANDING', land], ['MOBILE_BAD', mob]] as const) {
+    const cosmetic = r.ev.findings.filter((f) => citesConformance(f.standard) && f.nielsen < 2);
+    check(`${name}: no WCAG A or AA failure is labelled Cosmetic`, cosmetic.length === 0, cosmetic.map((f) => f.ruleId).join(', '));
+  }
+  check('a Level AAA citation does not raise the floor', !citesConformance('WCAG 2.2 AAA 2.4.8; IA practice') && citesConformance('WCAG 2.2 AA 2.5.8 (44pt iOS)'));
 
   console.log('\nMOBILE: the good page holds up in a hand');
   for (const id of ['MOB-001', 'MOB-004', 'MOB-005', 'MOB-006', 'MOB-007']) {
@@ -568,7 +580,10 @@ async function main() {
   check('goals add up', JSON.stringify(toggleGoal(['support'], 'redesign')) === '["support","redesign"]');
   check('removing the last goal returns to the health check', JSON.stringify(toggleGoal(['support'], 'support')) === '["health"]');
   const conv = score(land.ev.criteria, land.ev.findings, goalOf('conversion'));
-  check('an optional pillar is off until a goal switches it on', !flat.pillars.some((p) => p.id === 'conversion') && conv.pillars.some((p) => p.id === 'conversion'));
+  check('the goal never changes the score', weighted.overall === flat.overall && conv.overall === flat.overall, `${flat.overall} / ${weighted.overall} / ${conv.overall}`);
+  check('every goal reports the same pillars', flat.pillars.length === conv.pillars.length && weighted.pillars.length === conv.pillars.length);
+  check('optional pillars are reported, outside the score', flat.pillars.some((p) => p.id === 'conversion' && p.inScore === false) && flat.pillars.filter((p) => p.inScore).length === 8);
+  check('a goal moves its pillars up the order of fixes', conv.pillars.find((p) => p.id === 'conversion')!.weight === 2 && flat.pillars.find((p) => p.id === 'conversion')!.weight === 1);
   check('a pillar score is the share of its judged criteria that passed', flat.pillars.every((p) => p.score === null || (p.score >= 0 && p.score <= 100)));
 
   console.log('\nL3 validators');

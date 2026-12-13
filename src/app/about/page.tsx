@@ -13,7 +13,7 @@ import { PILLARS } from '@/lib/audit/catalog/pillars';
  * `/about`: who makes ProCurveUX, how an audit works and what it stands on.
  *
  * Every claim here is one the site already makes or the engine already does:
- * the numbers are the approved homepage copy (120+ rules, about 60 seconds a
+ * the numbers are the approved homepage copy (100+ criteria, about 60 seconds a
  * page), the eleven areas are read straight from the audit's own PILLARS, and
  * the example finding is the real ACC-001 contrast rule with sample values.
  * Keep it that way: change the engine or the copy deck first, then this page.
@@ -115,7 +115,7 @@ function Tick({ no = false }: { no?: boolean }) {
 /* ------------------------------------------------------------------ content */
 
 const STATS = [
-  { value: '120+', label: 'rules checked on every page' },
+  { value: '100+', label: 'criteria behind every audit' },
   { value: '~60s', label: 'to audit one page' },
   { value: String(PILLARS.length), label: 'areas of the experience reviewed' },
   { value: '2', label: 'viewports, desktop and mobile' },
@@ -197,7 +197,7 @@ export default function AboutPage() {
               <span style={{ display: 'block' }}>A UX review in a minute,</span> <span style={{ display: 'block' }}>built by product designers.</span>
             </h1>
             <p style={{ ...lead, fontSize: '19px', lineHeight: '31px', maxWidth: '680px' }}>
-              ProCurveUX loads your website in a real browser, checks it against 120+ UX, design and accessibility rules, and tells you what is costing you customers, why, and exactly how to fix it.
+              ProCurveUX loads your website in a real browser, checks it against 100+ UX, design and accessibility criteria, and tells you what is costing you customers, why, and exactly how to fix it.
             </p>
             <div style={{ marginTop: '8px', display: 'flex', flexWrap: 'wrap', gap: '16px' }}>
               <a href="/?audit=1" data-cta="primary" style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', background: 'var(--ink)', color: '#FFFFFF', font: '600 14px/20px var(--font-sans)', letterSpacing: '0.1em', textTransform: 'uppercase', padding: '16px 24px', borderRadius: '2px' }}>
@@ -277,7 +277,7 @@ export default function AboutPage() {
           id="coverage"
           label="What we check"
           title={`${areas.length} areas, each with one question to answer.`}
-          intro="These are the areas the audit engine itself is organised around. Technical quality, trust and conversion are switched on when the goal you choose calls for them."
+          intro="These are the areas the audit engine itself is organised around. The score averages the first eight. Technical quality, trust and conversion are checked every time and reported beside the score."
           tint
         >
           <ol style={{ margin: 0, padding: 0, listStyle: 'none', ...cols(320), gap: '12px' }}>
@@ -287,7 +287,7 @@ export default function AboutPage() {
                 <span style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
                   <h3 style={{ ...cardTitle, font: '700 16px/24px var(--font-sans)' }}>
                     {p.name}
-                    {p.optional && <span style={{ marginLeft: '8px', font: '500 12px/18px var(--font-sans)', color: 'var(--ink-muted)', whiteSpace: 'nowrap' }}>by goal</span>}
+                    {p.optional && <span style={{ marginLeft: '8px', font: '500 12px/18px var(--font-sans)', color: 'var(--ink-muted)', whiteSpace: 'nowrap' }}>outside the score</span>}
                   </h3>
                   <p style={{ ...cardBody, fontSize: '14px', lineHeight: '22px' }}>{p.question}</p>
                 </span>

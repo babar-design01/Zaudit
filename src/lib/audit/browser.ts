@@ -1,7 +1,7 @@
 import { createRequire } from 'node:module';
 import { chromium, type Browser, type BrowserContext, type LaunchOptions, type Page } from 'playwright-core';
 import sharp from 'sharp';
-import { VIEWPORT } from './contract';
+import { PAGE_MAX_HEIGHT, VIEWPORT } from './contract';
 import { assertPublicUrl } from './net';
 import {
   collectFacts,
@@ -635,7 +635,7 @@ function nearestField(t: { box: Box }, fields: UxFacts['fields']): string | null
 async function probeForms(page: Page, ux: UxFacts): Promise<FormProbe[]> {
   const out: FormProbe[] = [];
   const candidates = ux.forms
-    .filter((f) => f.inView && !f.search && f.fields.some((x) => x.inView))
+    .filter((f) => f.onPage && !f.search && f.fields.some((x) => x.onPage))
     .sort((a, b) => b.fields.length - a.fields.length)
     .slice(0, 2);
   const start = page.url();
@@ -656,7 +656,7 @@ async function probeForms(page: Page, ux: UxFacts): Promise<FormProbe[]> {
       continue;
     }
     const pick = form.fields
-      .filter((x) => x.inView && x.constraint && x.constraint !== 'number' && x.constraint !== 'date' && x.type !== 'select')
+      .filter((x) => x.onPage && x.constraint && x.constraint !== 'number' && x.constraint !== 'date' && x.type !== 'select')
       .slice(0, 4);
     for (const fld of pick) {
       const sample = SAMPLES[fld.constraint!] ?? SAMPLES.required;
@@ -991,6 +991,7 @@ export type FullPage = {
 };
 
 /** Long pages are capped: past this, a reviewer is skimming, and so is the model. */
+/** Also what the expert review is shown, so it stays inside what the model accepts. */
 const FULL_PAGE_MAX = 7200;
 /** Two phone screens: the first impression and what is just below it. */
 const PHONE_FULL_MAX = 1688;
@@ -1168,20 +1169,42 @@ export async function measurePage(
 
     // Roll through the page so lazy content is present, then back to the top:
     // the first screen is what gets audited, as it looks once it has settled.
-    await page.evaluate(async () => {
+    // As deep as the audit reads: a serialised function cannot see this module, so the depth is passed in.
+    await page.evaluate(async (depth: number) => {
       const step = window.innerHeight * 2;
-      for (let y = 0; y < document.body.scrollHeight && y < 9_000; y += step) {
+      for (let y = 0; y < document.body.scrollHeight && y < depth; y += step) {
         window.scrollTo(0, y);
         await new Promise((r) => setTimeout(r, 70));
       }
       window.scrollTo(0, 0);
-    });
+    }, PAGE_MAX_HEIGHT);
     await page.waitForTimeout(350);
     if (signal?.aborted) throw new Error('cancelled');
 
+    // Scroll-driven animations (animation-timeline: view()) hold everything below
+    // the fold at its first frame — often opacity 0 — while the page sits at the
+    // top, so contrast, labels and links there would read as invisible. A visitor
+    // only ever sees them once scrolled to, fully drawn, so they are measured at
+    // their last frame. Timed animations are untouched: the motion checks need them.
+    await page
+      .evaluate(() => {
+        const css = '*, *::before, *::after { animation-timeline: auto !important; }';
+        try {
+          const sheet = new CSSStyleSheet();
+          sheet.replaceSync(css);
+          document.adoptedStyleSheets = [...document.adoptedStyleSheets, sheet];
+        } catch {
+          const style = document.createElement('style');
+          style.textContent = css;
+          document.head.appendChild(style);
+        }
+      })
+      .catch(() => {});
+    await page.waitForTimeout(100);
+
     // setContent does not run init scripts, so define the helper directly too.
     await page.evaluate('globalThis.__name = globalThis.__name || ((f) => f)');
-    await page.evaluate(installHelpers, { vw: VIEWPORT.width, vh: VIEWPORT.height });
+    await page.evaluate(installHelpers, { vw: VIEWPORT.width, vh: VIEWPORT.height, ph: PAGE_MAX_HEIGHT });
     const screenshot = await page.screenshot({ type: 'png', animations: 'allow', caret: 'initial' });
     const baseline = await raw(screenshot);
     // Small on purpose: this is the reader's view of the audit, not evidence.

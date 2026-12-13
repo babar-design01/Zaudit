@@ -138,6 +138,10 @@ export function SiteNav({
                 style={{
                   font: t(500, 14, 20),
                   color: here ? color.ink : color.inkMuted,
+                  // The current page is underlined as well as darker, so it is not told by colour alone (WCAG 1.4.1).
+                  textDecoration: here ? 'underline' : 'none',
+                  textDecorationThickness: 2,
+                  textUnderlineOffset: 6,
                   padding: '7px 12px',
                   borderRadius: radius.lg,
                   whiteSpace: 'nowrap',

@@ -4,11 +4,11 @@
  * A pillar is a dimension being judged. A criterion is a checkable statement
  * carrying the standard it comes from, the platforms it applies to, and whether
  * it can be measured or needs a person. Evidence is what the engine saw. The
- * score is per criterion, rolled up to the pillar, then weighted by the goal the
- * user declared before the audit started.
+ * score is per criterion, rolled up to the pillar, then averaged over the eight
+ * design pillars at equal weight.
  *
- * The goal never changes the criteria — only their weight, and which optional
- * pillars switch on.
+ * The goal never changes what is checked or the score — only the order the
+ * findings are ranked in.
  */
 
 /* ---------------------------------------------------------------- platform */
@@ -193,13 +193,21 @@ export function toggleGoal(current: readonly GoalId[], id: GoalId): GoalId[] {
   return next.length ? next : [DEFAULT_GOAL];
 }
 
-/** The weight each pillar carries for a goal. A heavier pillar counts double. */
-export function weightsFor(goal: Pick<GoalDef, 'heavier' | 'toggles'>, pillars: PillarDef[]): Record<string, number> {
+/**
+ * Whether a pillar counts in the score. The score is the same whatever the goal:
+ * the eight design pillars at equal weight. The optional pillars (technical,
+ * trust, conversion) are always measured and reported, but stay outside the
+ * score, so two audits of one page can be compared whichever goal each used.
+ */
+export const inScore = (p: Pick<PillarDef, 'optional'>): boolean => !p.optional;
+
+/**
+ * How much a goal cares about each pillar, which only orders the findings and
+ * the "Fix first" list. A pillar the goal leans on, or switches on, counts double.
+ */
+export function rankWeights(goal: Pick<GoalDef, 'heavier' | 'toggles'>, pillars: PillarDef[]): Record<string, number> {
   const out: Record<string, number> = {};
-  for (const p of pillars) {
-    if (p.optional && !goal.toggles.includes(p.id)) continue;
-    out[p.id] = goal.heavier.includes(p.id) ? 2 : 1;
-  }
+  for (const p of pillars) out[p.id] = goal.heavier.includes(p.id) || goal.toggles.includes(p.id) ? 2 : 1;
   return out;
 }
 
