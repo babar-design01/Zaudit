@@ -67,7 +67,7 @@ export default async function MapPage({ searchParams }: { searchParams: Promise<
       <section className="admin-card">
         <div className="admin-card-head">
           <h2>Users by country</h2>
-          <small>Point at a country to see its numbers.</small>
+          <small>Each pin shows how many people use it there. Point at one for the full numbers.</small>
         </div>
         <WorldMap places={places} />
       </section>

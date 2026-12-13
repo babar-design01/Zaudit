@@ -554,8 +554,14 @@
   --map-5: #b7d3f6;
 }
 
+/* Below this width the names would be too small to read, so the map slides instead. */
+.admin-map-slide {
+  overflow-x: auto;
+}
+
 .admin-map-frame {
   position: relative;
+  min-width: 820px;
 }
 
 .admin-map {
@@ -575,9 +581,70 @@
   stroke-width: 1.5;
 }
 
-.admin-map [data-c]:hover {
+.admin-map > [data-c]:hover {
   stroke: var(--ink);
   stroke-width: 1.2;
+}
+
+/* The pins: dark on every shade of the map, with an outline so they never blend in. */
+.admin-map .admin-pin-drop {
+  fill: var(--ink);
+  stroke: var(--surface);
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+}
+
+.admin-pin-line line {
+  stroke: var(--ink);
+  stroke-width: 1;
+}
+
+.admin-map .admin-pin-line circle {
+  fill: var(--ink);
+  stroke: var(--surface);
+  stroke-width: 0.8;
+}
+
+.admin-map .admin-pin-who {
+  fill: var(--surface);
+  stroke: none;
+}
+
+.admin-pin rect {
+  fill: var(--blue);
+  stroke: var(--surface);
+  stroke-width: 1.2;
+}
+
+.admin-pin text {
+  font-family: var(--font-sans);
+  stroke: none;
+}
+
+.admin-pin-count {
+  font-size: 10px;
+  font-weight: 600;
+  fill: var(--on-action);
+}
+
+.admin-pin .admin-pin-name {
+  font-size: 11px;
+  font-weight: 600;
+  fill: var(--ink);
+  stroke: var(--surface);
+  stroke-width: 3;
+  stroke-linejoin: round;
+  paint-order: stroke;
+}
+
+.admin-pin tspan {
+  font-size: 9.5px;
+  font-weight: 500;
+  fill: var(--ink-secondary);
+}
+
+.admin-pin:hover .admin-pin-drop {
+  fill: var(--blue);
 }
 
 .admin-map [data-step='1'], .admin-legend [data-step='1'] { fill: var(--map-1); background: var(--map-1); }

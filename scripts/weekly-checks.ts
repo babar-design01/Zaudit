@@ -4,6 +4,8 @@
  */
 import type { AuditResult } from '../src/lib/audit/types';
 import { placesFrom } from '../src/lib/places';
+import { placePins, type Box } from '../src/components/admin/pins';
+import world from '../src/components/admin/world-map.json';
 import type { PluginEvent } from '../src/lib/plugin-usage';
 import type { RunRecord } from '../src/lib/usage';
 import { changes, movement, weeklyMail } from '../src/lib/weekly/email';
@@ -73,6 +75,15 @@ check('audits, cities and last use', pk.audits === 4 && pk.cities[0].name === 'L
 check('our own weekly audits are not use', !all.places.some((p) => p.code === 'US'));
 check('someone we cannot place is counted apart', all.unknown === 1 && all.users === 5, all);
 check('one product at a time', placesFrom(runs, events, 'plugin').places.map((p) => p.code).sort().join() === 'PK,SG' && placesFrom(runs, events, 'site').users === 2);
+
+const middle = new Map(([...world.centers, ...world.dots] as [string, number, number][]).map(([c, x, y]) => [c, { x, y }]));
+const spotsOf = (codes: string) => codes.split(' ').map((code, i) => ({ code, name: code === 'AE' ? 'United Arab Emirates' : `Country ${code}`, users: 60 - i, cities: i % 3 ? 'First City, Second +2' : '', ...middle.get(code)! }));
+const lap = (a: Box, b: Box) => a.x0 < b.x1 && b.x0 < a.x1 && a.y0 < b.y1 && b.y0 < a.y1;
+const crowd = placePins(spotsOf('US PK GB IN AE DE FR ES IT NL BE PL SE NO UA TR SA EG NG KE ZA BR AR MX CA CN JP KR ID AU NZ SG PH VN PT IE CH AT'), world);
+check('every country on the map has a place for its pin', world.shapes.every((s) => !s.id || middle.has(s.id)));
+check('38 countries: every pin is there and none covers another', crowd.length === 38 && crowd.every((a, i) => crowd.every((b, j) => i === j || !lap(a.headBox, b.headBox))));
+check('no name covers a pin or another name', crowd.every((a) => !a.labelBox || crowd.every((b) => a === b || (!lap(a.labelBox!, b.headBox) && !(b.labelBox && lap(a.labelBox!, b.labelBox))))));
+check('most names fit, and the busiest always does', crowd.filter((p) => p.label).length >= 30 && !!crowd.find((p) => p.code === 'US')!.label, crowd.filter((p) => !p.label).map((p) => p.code));
 
 console.log(failed ? `\n${failed} check(s) failed` : '\nall checks passed');
 process.exit(failed ? 1 : 0);
