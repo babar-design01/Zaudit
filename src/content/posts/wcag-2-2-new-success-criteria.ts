@@ -1,4 +1,4 @@
-import type { CoverBars, Post } from '../blog';
+import type { Post } from '../blog';
 
 /*
  * WCAG facts checked against the WCAG 2.2 Recommendation (12 December 2024
@@ -231,12 +231,3 @@ export const post: Post = {
   },
 };
 
-export const motif: CoverBars = {
-  title: 'New in WCAG 2.2',
-  chip: '9 criteria',
-  rows: [
-    { label: 'Level A', value: '2', share: 50 },
-    { label: 'Level AA', value: '4', share: 100, strong: true },
-    { label: 'Level AAA', value: '3', share: 75 },
-  ],
-};

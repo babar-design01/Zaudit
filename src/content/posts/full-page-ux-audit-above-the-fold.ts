@@ -1,4 +1,4 @@
-import type { CoverBars, Post } from '../blog';
+import type { Post } from '../blog';
 
 /*
  * NN/g "Scrolling and Attention" (2018 data: 57% / 17% / 26%, 74% in the first
@@ -145,12 +145,3 @@ export const post: Post = {
   },
 };
 
-export const motif: CoverBars = {
-  title: 'Viewing time',
-  chip: 'NN/g',
-  rows: [
-    { label: 'Screen 1', value: '57%', share: 100, strong: true },
-    { label: 'Screen 2', value: '17%', share: 30 },
-    { label: 'Below', value: '26%', share: 46 },
-  ],
-};

@@ -174,7 +174,7 @@ export function Article({ post, more }: { post: Post; more: boolean }) {
         </aside>
         <div style={{ minWidth: 0, display: 'flex', flexDirection: 'column', gap: '40px' }}>
           <div data-article-cover>
-            <BlogCover cover={post.cover} art={post.art} style={{ aspectRatio: '16 / 8', borderRadius: '8px', border: '1px solid var(--border)' }} />
+            <BlogCover cover={post.cover} art={post.art} eager style={{ aspectRatio: '16 / 10', borderRadius: '8px', border: '1px solid var(--border)' }} />
           </div>
           <div style={{ maxWidth: '860px', display: 'flex', flexDirection: 'column', gap: '22px' }}>
             {post.body.map((block, i) => (

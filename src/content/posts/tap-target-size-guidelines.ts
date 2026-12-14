@@ -1,4 +1,4 @@
-import type { CoverBars, Post } from '../blog';
+import type { Post } from '../blog';
 
 /*
  * Facts from the W3C Understanding docs for 2.5.8 and 2.5.5, Apple's HIG
@@ -234,12 +234,3 @@ export const post: Post = {
   },
 };
 
-export const motif: CoverBars = {
-  title: 'Minimum tap target',
-  chip: 'px · pt · dp',
-  rows: [
-    { label: 'WCAG AA', value: '24px', share: 50 },
-    { label: 'Apple HIG', value: '44pt', share: 92 },
-    { label: 'Material', value: '48dp', share: 100, strong: true },
-  ],
-};

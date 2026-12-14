@@ -1,4 +1,4 @@
-import type { CoverBars, Post } from '../blog';
+import type { Post } from '../blog';
 
 /*
  * Heuristic evaluation of a website. Every Nielsen figure is from the NN/g
@@ -259,13 +259,3 @@ export const post: Post = {
   },
 };
 
-/** Share of usability problems one evaluator found, across Nielsen's six case studies (NN/g, 1994). */
-export const motif: CoverBars = {
-  title: 'Found by one evaluator',
-  chip: '6 studies',
-  rows: [
-    { label: 'Lowest', value: '19%', share: 19 },
-    { label: 'Mean', value: '34%', share: 34 },
-    { label: 'Highest', value: '51%', share: 51, strong: true },
-  ],
-};

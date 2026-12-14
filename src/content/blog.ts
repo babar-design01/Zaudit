@@ -55,9 +55,9 @@ export type Post = {
   tags: string[];
   /** Who wrote it: a key of AUTHORS. Shown on the article page, linking to /blog/author/<key>. */
   author: AuthorId;
-  /** The picture drawn on the cover: see components/blog/BlogCover. */
+  /** The cover's picture: public/blog/covers/<cover>.webp, 16:10. */
   cover: Cover;
-  /** What the cover draws, for an article written in the admin. Without it, the drawing belongs to `cover`. */
+  /** Drawn in place of the picture, for an article written in the admin. `cover` then only places the glows. */
   art?: CoverArt;
   /** Shown large at the top of /blog. Without one, the newest article is. */
   featured?: boolean;
@@ -75,7 +75,7 @@ export type Cover =
   | 'coverage' | 'browser' | 'conversion' | 'lawsuits' | 'wcag22' | 'contrast' | 'targets' | 'layoutshift' | 'heuristics' | 'zeeframes'
   | 'scoring' | 'goals' | 'manual' | 'fullpage' | 'keyboard';
 
-/** A cover's picture for an article that has a headline figure: see BARS in components/blog/BlogCover. */
+/** A headline figure as a few labelled bars, drawn by components/blog/BlogCover. */
 export type CoverBars = { title: string; chip: string; rows: { label: string; value: string; share: number; strong?: boolean }[] };
 
 /** What a cover draws: a headline figure, or the article's first sections. */

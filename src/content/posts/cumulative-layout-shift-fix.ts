@@ -1,4 +1,4 @@
-import type { CoverBars, Post } from '../blog';
+import type { Post } from '../blog';
 
 /*
  * Facts from web.dev: "Cumulative Layout Shift (CLS)", "Optimize Cumulative
@@ -220,12 +220,3 @@ export const post: Post = {
   },
 };
 
-export const motif: CoverBars = {
-  title: 'CLS thresholds · p75',
-  chip: 'CLS',
-  rows: [
-    { label: 'Good', value: '≤0.1', share: 33 },
-    { label: 'Needs work', value: '≤0.25', share: 83 },
-    { label: 'Poor', value: '>0.25', share: 100, strong: true },
-  ],
-};

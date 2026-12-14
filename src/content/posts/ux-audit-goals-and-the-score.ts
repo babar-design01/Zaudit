@@ -1,4 +1,4 @@
-import type { CoverBars, Post } from '../blog';
+import type { Post } from '../blog';
 
 /*
  * How goals work in the ProCurveUX engine (framework.ts rankWeights, score.ts,
@@ -132,12 +132,3 @@ export const post: Post = {
   },
 };
 
-export const motif: CoverBars = {
-  title: 'Same page, 3 goals',
-  chip: 'one score',
-  rows: [
-    { label: 'Health', value: '78', share: 78 },
-    { label: 'Access', value: '78', share: 78, strong: true },
-    { label: 'Convert', value: '78', share: 78 },
-  ],
-};

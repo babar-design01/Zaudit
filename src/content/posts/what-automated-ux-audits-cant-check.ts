@@ -1,4 +1,4 @@
-import type { CoverBars, Post } from '../blog';
+import type { Post } from '../blog';
 
 /*
  * The 18 criteria marked `manual` in src/lib/audit/catalog/pillars.ts, with
@@ -146,12 +146,3 @@ export const post: Post = {
   },
 };
 
-export const motif: CoverBars = {
-  title: 'Criteria by method',
-  chip: '101 total',
-  rows: [
-    { label: 'Measured', value: '74', share: 100 },
-    { label: 'Judged', value: '9', share: 12 },
-    { label: 'A person', value: '18', share: 24, strong: true },
-  ],
-};

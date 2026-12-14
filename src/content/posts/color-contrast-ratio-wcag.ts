@@ -1,4 +1,4 @@
-import type { CoverBars, Post } from '../blog';
+import type { Post } from '../blog';
 
 /*
  * Ratios, definitions and exceptions checked against the WCAG 2.2
@@ -215,12 +215,3 @@ export const post: Post = {
   },
 };
 
-export const motif: CoverBars = {
-  title: 'Minimum contrast',
-  chip: '4.5:1',
-  rows: [
-    { label: 'AAA text', value: '7:1', share: 100, strong: true },
-    { label: 'Body text', value: '4.5:1', share: 64 },
-    { label: 'Large, UI', value: '3:1', share: 43 },
-  ],
-};

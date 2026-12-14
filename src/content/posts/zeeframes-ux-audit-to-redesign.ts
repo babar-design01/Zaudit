@@ -1,4 +1,4 @@
-import type { CoverBars, Post } from '../blog';
+import type { Post } from '../blog';
 
 /*
  * What to do after a UX audit. ZeeFrames facts are only from the author bio in
@@ -237,12 +237,3 @@ export const post: Post = {
 };
 
 // The article's triage order, first to last: a priority, not a measurement.
-export const motif: CoverBars = {
-  title: 'After the audit',
-  chip: 'Fix order',
-  rows: [
-    { label: 'Fix now', value: '1st', share: 100, strong: true },
-    { label: 'Plan', value: '2nd', share: 66 },
-    { label: 'Batch', value: '3rd', share: 38 },
-  ],
-};

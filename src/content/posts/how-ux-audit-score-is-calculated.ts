@@ -1,4 +1,4 @@
-import type { CoverBars, Post } from '../blog';
+import type { Post } from '../blog';
 
 /*
  * How the ProCurveUX score works, from the engine itself (src/lib/audit:
@@ -187,12 +187,3 @@ export const post: Post = {
   },
 };
 
-export const motif: CoverBars = {
-  title: 'Score bands',
-  chip: 'out of 100',
-  rows: [
-    { label: 'Excellent', value: '90+', share: 100 },
-    { label: 'Good', value: '70+', share: 78, strong: true },
-    { label: 'Fair', value: '50+', share: 56 },
-  ],
-};

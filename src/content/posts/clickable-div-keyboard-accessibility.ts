@@ -1,4 +1,4 @@
-import type { CoverBars, Post } from '../blog';
+import type { Post } from '../blog';
 
 /*
  * WCAG 2.2 Understanding 2.1.1 Keyboard and 4.1.2 Name, Role, Value; MDN on
@@ -153,12 +153,3 @@ export const post: Post = {
   },
 };
 
-export const motif: CoverBars = {
-  title: 'Reached by Tab',
-  chip: 'WCAG 2.1.1',
-  rows: [
-    { label: 'button', value: 'Yes', share: 100 },
-    { label: 'a href', value: 'Yes', share: 100 },
-    { label: 'div', value: 'No', share: 6, strong: true },
-  ],
-};

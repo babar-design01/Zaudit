@@ -62,7 +62,7 @@ export default async function BlogIndex() {
               data-blog-feature
               style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1.1fr) minmax(0, 1fr)', borderRadius: '8px', overflow: 'hidden', background: 'var(--ink)', color: '#FFFFFF', boxShadow: '0 12px 32px rgba(20, 40, 90, 0.1)' }}
             >
-              <BlogCover cover={featured.cover} art={featured.art} style={{ minHeight: '400px' }} />
+              <BlogCover cover={featured.cover} art={featured.art} eager style={{ minHeight: '400px' }} />
               <span style={{ padding: 'clamp(28px, 4vw, 56px)', display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: '20px' }}>
                 <span style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '10px' }}>
                   <span style={{ font: '600 11px/16px var(--font-sans)', letterSpacing: '0.06em', textTransform: 'uppercase', color: '#7FB2FF' }}>Featured</span>

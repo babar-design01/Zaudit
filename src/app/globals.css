@@ -606,9 +606,17 @@ main section,
 
 /* Article cards: under a pointer the cover lifts and its picture grows a
    little, and keyboard focus is as visible as the hover. */
+/* The picture fills its frame. Absolute, so it never decides the frame's height. */
+[data-blog-cover] > img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
 [data-blog-card] [data-blog-cover],
-[data-blog-card] [data-blog-motif],
-[data-blog-feature] [data-blog-motif] {
+[data-blog-card] :is([data-blog-motif], [data-blog-cover] > img),
+[data-blog-feature] :is([data-blog-motif], [data-blog-cover] > img) {
   transition: transform 0.25s ease, box-shadow 0.25s ease;
 }
 @media (hover: hover) {
@@ -616,8 +624,8 @@ main section,
     transform: translateY(-3px);
     box-shadow: 0 12px 28px rgba(20, 40, 90, 0.1);
   }
-  [data-blog-card]:hover [data-blog-motif],
-  [data-blog-feature]:hover [data-blog-motif] {
+  [data-blog-card]:hover :is([data-blog-motif], [data-blog-cover] > img),
+  [data-blog-feature]:hover :is([data-blog-motif], [data-blog-cover] > img) {
     transform: scale(1.04);
   }
 }
@@ -629,8 +637,8 @@ main section,
 }
 @media (prefers-reduced-motion: reduce) {
   [data-blog-card] [data-blog-cover],
-  [data-blog-card] [data-blog-motif],
-  [data-blog-feature] [data-blog-motif] {
+  [data-blog-card] :is([data-blog-motif], [data-blog-cover] > img),
+  [data-blog-feature] :is([data-blog-motif], [data-blog-cover] > img) {
     transition: none;
     transform: none !important;
   }
@@ -660,11 +668,8 @@ main section,
 [data-article-cover] [data-blog-motif] {
   scale: 1.4;
 }
-/* On a phone the article cover is short: a taller shape, the drawing at size. */
+/* On a phone the drawing is back at its own size. */
 @media (max-width: 720px) {
-  [data-article-cover] [data-blog-cover] {
-    aspect-ratio: 16 / 11 !important;
-  }
   [data-article-cover] [data-blog-motif] {
     scale: 1;
   }
