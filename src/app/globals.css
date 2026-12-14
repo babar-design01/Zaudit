@@ -616,6 +616,7 @@ main section,
 }
 [data-blog-card] [data-blog-cover],
 [data-blog-card] :is([data-blog-motif], [data-blog-cover] > img),
+[data-blog-tile] :is([data-blog-motif], [data-blog-cover] > img),
 [data-blog-feature] :is([data-blog-motif], [data-blog-cover] > img) {
   transition: transform 0.25s ease, box-shadow 0.25s ease;
 }
@@ -625,11 +626,12 @@ main section,
     box-shadow: 0 12px 28px rgba(20, 40, 90, 0.1);
   }
   [data-blog-card]:hover :is([data-blog-motif], [data-blog-cover] > img),
+  [data-blog-tile]:hover :is([data-blog-motif], [data-blog-cover] > img),
   [data-blog-feature]:hover :is([data-blog-motif], [data-blog-cover] > img) {
     transform: scale(1.04);
   }
 }
-/* The main page's cards are words only: the whole card lifts. */
+/* The main page's cards lift whole, and their picture grows a little. */
 [data-blog-tile] {
   transition: transform 0.25s ease, box-shadow 0.25s ease;
 }
@@ -650,6 +652,7 @@ main section,
   [data-blog-tile],
   [data-blog-card] [data-blog-cover],
   [data-blog-card] :is([data-blog-motif], [data-blog-cover] > img),
+  [data-blog-tile] :is([data-blog-motif], [data-blog-cover] > img),
   [data-blog-feature] :is([data-blog-motif], [data-blog-cover] > img) {
     transition: none;
     transform: none !important;
