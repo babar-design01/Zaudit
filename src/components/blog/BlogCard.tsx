@@ -57,11 +57,14 @@ export function Tags({ post, dark = false }: { post: Post; dark?: boolean }) {
   );
 }
 
-/** An author's photo, or their initials on ink when there is none. Decorative: the name is always beside it. */
-export function AuthorPhoto({ author, size }: { author: Author; size: number }) {
+/**
+ * An author's photo, or their initials on ink when there is none. Decorative:
+ * the name is always beside it. `tinted` keeps the circle visible on a grey card.
+ */
+export function AuthorPhoto({ author, size, tinted = false }: { author: Author; size: number; tinted?: boolean }) {
   const box = { flexShrink: 0, width: `${size}px`, height: `${size}px`, borderRadius: '50%' } as const;
   if (author.photo) {
-    return <img src={author.photo} alt="" width={size} height={size} style={{ ...box, objectFit: 'cover', background: 'var(--bg-subtle)' }} />;
+    return <img src={author.photo} alt="" width={size} height={size} style={{ ...box, objectFit: 'cover', background: tinted ? 'var(--bg-mist)' : 'var(--bg-subtle)' }} />;
   }
   return (
     <span aria-hidden="true" style={{ ...box, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', font: `700 ${Math.round(size / 3.3)}px/1 var(--font-sans)`, background: 'var(--ink)', color: '#FFFFFF' }}>
@@ -122,6 +125,36 @@ export function Byline({ post }: { post: Post }) {
       {/* share: one button, a menu of places and Copy link */}
       <ShareMenu url={url} title={post.title} />
     </div>
+  );
+}
+
+/**
+ * One article on the main blog page, in words only: topic and reading time,
+ * title, two lines of the description, and the author at the foot. The whole
+ * card is the link. Other pages show `BlogCard`, which has the picture.
+ */
+export function BlogTile({ post }: { post: Post }) {
+  const author = authorOf(post);
+  return (
+    <a
+      href={`/blog/${post.slug}`}
+      data-blog-tile
+      style={{ flex: 1, minWidth: 0, minHeight: '380px', boxSizing: 'border-box', padding: 'clamp(20px, 2vw, 28px)', display: 'flex', flexDirection: 'column', color: 'inherit', background: 'var(--bg-subtle)', borderRadius: '8px' }}
+    >
+      <span style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '12px' }}>
+        <Category post={post} />
+        <span style={{ font: '400 15px/24px var(--font-sans)', color: 'var(--ink-muted)', whiteSpace: 'nowrap' }}>{readMinutes(post)} min read</span>
+      </span>
+      <span style={{ marginTop: '36px', font: '500 clamp(24px, 2vw, 28px)/1.22 var(--font-sans)', letterSpacing: '-0.025em', color: 'var(--ink)', textWrap: 'pretty' }}>{post.title}</span>
+      <span style={{ marginTop: '12px', font: '400 16px/24px var(--font-sans)', color: 'var(--ink-secondary)', display: '-webkit-box', WebkitBoxOrient: 'vertical', WebkitLineClamp: 2, overflow: 'hidden' }}>{post.description}</span>
+      <span style={{ marginTop: 'auto', paddingTop: '36px', display: 'flex', alignItems: 'center', gap: '14px' }}>
+        <AuthorPhoto author={author} size={52} tinted />
+        <span style={{ minWidth: 0, display: 'flex', flexDirection: 'column' }}>
+          <span style={{ font: '500 16px/24px var(--font-sans)', color: 'var(--ink)' }}>{author.name}</span>
+          <span style={{ font: '400 14px/20px var(--font-sans)', color: 'var(--ink-muted)' }}>{author.roles[0]?.title}</span>
+        </span>
+      </span>
+    </a>
   );
 }
 

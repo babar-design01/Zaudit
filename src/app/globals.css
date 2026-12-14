@@ -629,6 +629,17 @@ main section,
     transform: scale(1.04);
   }
 }
+/* The main page's cards are words only: the whole card lifts. */
+[data-blog-tile] {
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+@media (hover: hover) {
+  [data-blog-tile]:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 12px 28px rgba(20, 40, 90, 0.1);
+  }
+}
+[data-blog-tile]:focus-visible,
 [data-blog-card]:focus-visible,
 [data-blog-feature]:focus-visible,
 [data-blog-chip]:focus-visible {
@@ -636,6 +647,7 @@ main section,
   outline-offset: 3px;
 }
 @media (prefers-reduced-motion: reduce) {
+  [data-blog-tile],
   [data-blog-card] [data-blog-cover],
   [data-blog-card] :is([data-blog-motif], [data-blog-cover] > img),
   [data-blog-feature] :is([data-blog-motif], [data-blog-cover] > img) {

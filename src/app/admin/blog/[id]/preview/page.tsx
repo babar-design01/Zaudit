@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { SignIn } from '@/components/admin/SignIn';
 import { Article } from '@/components/blog/Article';
-import { BlogCard } from '@/components/blog/BlogCard';
+import { BlogTile } from '@/components/blog/BlogCard';
 import { SiteNav } from '@/components/site/SiteNav';
 import { adminEnabled, isAdmin } from '@/lib/admin';
 import { getArticle } from '@/lib/blog/store';
@@ -32,7 +32,7 @@ export default async function PreviewArticle({ params }: { params: Promise<{ id:
           </h2>
           {/* The card's own link would open the public page, which may not exist yet. */}
           <div inert style={{ maxWidth: '410px', display: 'flex' }}>
-            <BlogCard post={article.post} />
+            <BlogTile post={article.post} />
           </div>
         </section>
       </main>

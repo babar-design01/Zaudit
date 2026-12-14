@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import type { Post } from '@/content/blog';
-import { BlogCard } from './BlogCard';
+import { BlogTile } from './BlogCard';
 
 /**
  * "Latest": topic filters over a grid of articles. Filtering happens in the page, so every article is
@@ -52,10 +52,10 @@ export function BlogLatest({ posts }: { posts: Post[] }) {
         )}
       </div>
 
-      <ul data-blog-list style={{ margin: 0, padding: 0, listStyle: 'none', display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: '48px 24px' }}>
+      <ul data-blog-list style={{ margin: 0, padding: 0, listStyle: 'none', display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: '24px' }}>
         {shown.map((post) => (
           <li key={post.slug} style={{ display: 'flex' }}>
-            <BlogCard post={post} />
+            <BlogTile post={post} />
           </li>
         ))}
       </ul>
