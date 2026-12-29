@@ -1,9 +1,8 @@
+import { can } from '@/lib/admin';
+import { gate } from '@/components/admin/gate';
 import Link from 'next/link';
-import { notFound } from 'next/navigation';
 import { AdminShell } from '@/components/admin/AdminShell';
 import { whenLabel } from '@/components/admin/format';
-import { SignIn } from '@/components/admin/SignIn';
-import { adminEnabled, isAdmin } from '@/lib/admin';
 import { getMessage, listInbox, replyLink, webLink } from '@/lib/inbox';
 import { listRuns } from '@/lib/usage';
 import { deleteMessage, setStatus } from '../actions';
@@ -12,8 +11,9 @@ export const dynamic = 'force-dynamic';
 
 /** One message in full, with what else this person has sent and audited. */
 export default async function MessagePage({ params }: { params: Promise<{ id: string }> }) {
-  if (!adminEnabled()) notFound();
-  if (!(await isAdmin())) return <SignIn />;
+  const g = await gate('inbox');
+  if ('page' in g) return g.page;
+  const editable = can(g.me, 'inbox', 'edit');
 
   const { id } = await params;
   const message = await getMessage(id);
@@ -101,14 +101,17 @@ export default async function MessagePage({ params }: { params: Promise<{ id: st
             <a href={replyLink(message)} className="admin-button">
               Reply by email
             </a>
-            <form action={setStatus}>
-              <input type="hidden" name="id" value={id} />
-              <input type="hidden" name="status" value={answered ? 'open' : 'answered'} />
-              <button type="submit" className="admin-button quiet">
-                {answered ? 'Move back to needs a reply' : 'Mark as answered'}
-              </button>
-            </form>
+            {editable && (
+              <form action={setStatus}>
+                <input type="hidden" name="id" value={id} />
+                <input type="hidden" name="status" value={answered ? 'open' : 'answered'} />
+                <button type="submit" className="admin-button quiet">
+                  {answered ? 'Move back to needs a reply' : 'Mark as answered'}
+                </button>
+              </form>
+            )}
           </div>
+          {editable && (
           <details className="admin-confirm">
             <summary className="admin-button quiet">Delete</summary>
             <form action={deleteMessage}>
@@ -119,8 +122,9 @@ export default async function MessagePage({ params }: { params: Promise<{ id: st
               </button>
             </form>
           </details>
+          )}
         </div>
-        <small>Reply by email opens your own mail app. Once you have sent it, mark the message as answered here.</small>
+        <small>{editable ? 'Reply by email opens your own mail app. Once you have sent it, mark the message as answered here.' : 'You can read messages. Marking them answered or deleting them needs edit permission.'}</small>
       </section>
 
       {others.length > 0 && (

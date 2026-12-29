@@ -1,11 +1,9 @@
+import { gate } from '@/components/admin/gate';
 import Link from 'next/link';
-import { notFound } from 'next/navigation';
 import { AdminShell } from '@/components/admin/AdminShell';
 import { one, type Asked } from '@/components/admin/filters';
 import { whenLabel } from '@/components/admin/format';
-import { SignIn } from '@/components/admin/SignIn';
 import { Tile } from '@/components/admin/Tile';
-import { adminEnabled, isAdmin } from '@/lib/admin';
 import { listInbox } from '@/lib/inbox';
 import { INTERESTS, STAGES, filterLeads, leadsFrom, listMarks, readLeadFilters } from '@/lib/leads';
 import { hostOf, listRuns } from '@/lib/usage';
@@ -16,8 +14,8 @@ const PAGE_SIZE = 50;
 
 /** Everyone who left an email, the most interested first, with where things stand with each. */
 export default async function LeadsPage({ searchParams }: { searchParams: Promise<Asked> }) {
-  if (!adminEnabled()) notFound();
-  if (!(await isAdmin())) return <SignIn />;
+  const g = await gate('leads');
+  if ('page' in g) return g.page;
 
   const asked = await searchParams;
   const filters = readLeadFilters((name) => one(asked[name]));

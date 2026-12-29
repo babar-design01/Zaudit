@@ -1,18 +1,19 @@
+import { can } from '@/lib/admin';
+import { gate } from '@/components/admin/gate';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { SignIn } from '@/components/admin/SignIn';
 import { Article } from '@/components/blog/Article';
 import { BlogTile } from '@/components/blog/BlogCard';
 import { SiteNav } from '@/components/site/SiteNav';
-import { adminEnabled, isAdmin } from '@/lib/admin';
 import { getArticle } from '@/lib/blog/store';
 
 export const dynamic = 'force-dynamic';
 
 /** The last saved version, drawn by the same component as the public page. */
 export default async function PreviewArticle({ params }: { params: Promise<{ id: string }> }) {
-  if (!adminEnabled()) notFound();
-  if (!(await isAdmin())) return <SignIn />;
+  const g = await gate('blog');
+  if ('page' in g) return g.page;
+  const editable = can(g.me, 'blog', 'edit');
   const { id } = await params;
   const article = await getArticle(id);
   if (!article) notFound();
@@ -21,7 +22,7 @@ export default async function PreviewArticle({ params }: { params: Promise<{ id:
     <div style={{ minHeight: '100vh', background: 'var(--bg)', color: 'var(--ink)' }}>
       <p className="admin-preview">
         <span>Preview. Only people signed in to the admin can see this page.</span>
-        <Link href={`/admin/blog/${id}`}>Back to editing</Link>
+        <Link href={editable ? `/admin/blog/${id}` : '/admin/blog'}>{editable ? 'Back to editing' : 'Back to Blog'}</Link>
       </p>
       <SiteNav current="blog" />
       <main id="main">

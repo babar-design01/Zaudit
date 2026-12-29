@@ -3,7 +3,7 @@
 import { randomBytes } from 'node:crypto';
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
-import { isAdmin } from '@/lib/admin';
+import { mustCan } from '@/lib/admin';
 import { GOALS } from '@/lib/audit/framework';
 import { assertPublicUrl } from '@/lib/audit/net';
 import { normalizeEmail } from '@/lib/email';
@@ -18,7 +18,7 @@ export type SaveState = { error: string | null; field: 'url' | 'emails' | null; 
 
 /** Adds a website, or changes one. What was typed comes back with an error, so nothing has to be typed twice. */
 export async function saveSite(_: SaveState, form: FormData): Promise<SaveState> {
-  if (!(await isAdmin())) redirect('/admin');
+  await mustCan('weekly');
   const typed: Typed = { url: text(form, 'url', 300), name: text(form, 'name', 80), emails: text(form, 'emails', 800), goal: text(form, 'goal', 20), day: text(form, 'day', 1) };
   const refuse = (error: string, field: SaveState['field']): SaveState => ({ error, field, typed });
 
@@ -66,7 +66,7 @@ export async function saveSite(_: SaveState, form: FormData): Promise<SaveState>
 
 /** Pausing keeps the website and its history. Resuming starts from the next chosen weekday. */
 export async function pauseSite(form: FormData) {
-  if (!(await isAdmin())) redirect('/admin');
+  await mustCan('weekly');
   const site = await getSite(text(form, 'id', 10));
   if (site) await putSite({ ...site, paused: !site.paused, since: dayKey(Date.now()) });
   revalidatePath(PAGE);
@@ -74,7 +74,7 @@ export async function pauseSite(form: FormData) {
 }
 
 export async function deleteSite(form: FormData) {
-  if (!(await isAdmin())) redirect('/admin');
+  await mustCan('weekly');
   await removeSite(text(form, 'id', 10));
   revalidatePath(PAGE);
   redirect(`${PAGE}?saved=removed`);

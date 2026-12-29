@@ -1,12 +1,14 @@
 import Link from 'next/link';
-import { notFound } from 'next/navigation';
+import { notFound, redirect } from 'next/navigation';
 import { AdminFilters } from '@/components/admin/AdminFilters';
 import { AdminShell } from '@/components/admin/AdminShell';
 import { AuditsTable } from '@/components/admin/AuditsTable';
 import { countryOptions, filterQuery, filterRuns, matching, one, readFilters, type Asked } from '@/components/admin/filters';
 import { dayKey, dayLabel, days } from '@/components/admin/format';
+import { gate } from '@/components/admin/gate';
 import { SignIn } from '@/components/admin/SignIn';
-import { adminEnabled, isAdmin } from '@/lib/admin';
+import { adminEnabled, can, firstArea, getAdmin } from '@/lib/admin';
+import { AREAS } from '@/lib/admin-users';
 import { listRuns, summarize, type RunRecord, type Tally } from '@/lib/usage';
 
 export const dynamic = 'force-dynamic';
@@ -18,7 +20,15 @@ const LATEST = 8;
 export default async function OverviewPage({ searchParams }: { searchParams: Promise<Asked> }) {
   if (!adminEnabled()) notFound();
   const asked = await searchParams;
-  if (!(await isAdmin())) return <SignIn error={one(asked.error)} />;
+  const me = await getAdmin();
+  if (!me) return <SignIn error={one(asked.error)} />;
+  // The front door for everyone: someone without the overview goes to the first page they may open.
+  if (!can(me, 'overview')) {
+    const first = firstArea(me);
+    if (first) redirect(first === 'overview' ? '/admin' : AREAS.find((a) => a.id === first)!.href);
+    const g = await gate('overview');
+    if ('page' in g) return g.page;
+  }
 
   const filters = readFilters(asked, '30d');
   const all = await listRuns();

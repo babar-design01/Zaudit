@@ -1,12 +1,11 @@
+import { can } from '@/lib/admin';
+import { gate } from '@/components/admin/gate';
 import Link from 'next/link';
-import { notFound } from 'next/navigation';
 import { AdminShell } from '@/components/admin/AdminShell';
 import { AuditNow } from '@/components/admin/AuditNow';
 import { one, type Asked } from '@/components/admin/filters';
 import { whenLabel } from '@/components/admin/format';
-import { SignIn } from '@/components/admin/SignIn';
 import { WeeklyForm } from '@/components/admin/WeeklyForm';
-import { adminEnabled, isAdmin } from '@/lib/admin';
 import { GOALS } from '@/lib/audit/framework';
 import { storageReady } from '@/lib/blob-store';
 import { mailReady } from '@/lib/mail';
@@ -30,8 +29,9 @@ const jobTime = new Intl.DateTimeFormat('en-GB', { timeZone: ZONE, hour: 'numeri
 
 /** Websites audited every week, with the result emailed to the people named for each. */
 export default async function WeeklyPage({ searchParams }: { searchParams: Promise<Asked> }) {
-  if (!adminEnabled()) notFound();
-  if (!(await isAdmin())) return <SignIn />;
+  const g = await gate('weekly');
+  if ('page' in g) return g.page;
+  const editable = can(g.me, 'weekly', 'edit');
 
   const asked = await searchParams;
   const now = Date.now();
@@ -60,6 +60,7 @@ export default async function WeeklyPage({ searchParams }: { searchParams: Promi
         </p>
       )}
 
+      {editable && (
       <section className="admin-card">
         <h2>{editing ? `Edit ${editing.name || hostOf(editing.url)}` : 'Add a website'}</h2>
         <WeeklyForm
@@ -71,17 +72,18 @@ export default async function WeeklyPage({ searchParams }: { searchParams: Promi
           maxEmails={MAX_EMAILS}
         />
       </section>
+      )}
 
       {sites.length === 0 ? (
         <p className="admin-muted">No websites yet. Add one above and it is audited every week, around {jobTime} on the day you choose.</p>
       ) : (
-        sites.map((s) => <Site key={s.id} site={s} runs={runs.get(s.id) ?? []} now={now} canEmail={canEmail} scheduled={scheduled} />)
+        sites.map((s) => <Site key={s.id} site={s} runs={runs.get(s.id) ?? []} now={now} canEmail={canEmail} scheduled={scheduled} editable={editable} />)
       )}
     </AdminShell>
   );
 }
 
-function Site({ site, runs, now, canEmail, scheduled }: { site: WeeklySite; runs: WeeklyRun[]; now: number; canEmail: boolean; scheduled: boolean }) {
+function Site({ site, runs, now, canEmail, scheduled, editable }: { site: WeeklySite; runs: WeeklyRun[]; now: number; canEmail: boolean; scheduled: boolean; editable: boolean }) {
   const good = runs.filter((r) => r.ok);
   const [last, before] = good;
   const next = nextDate(site, runs, now);
@@ -131,6 +133,7 @@ function Site({ site, runs, now, canEmail, scheduled }: { site: WeeklySite; runs
         </p>
       )}
 
+      {editable && (
       <div className="admin-actions">
         <AuditNow id={site.id} people={site.emails.length} canEmail={canEmail} />
         <div>
@@ -155,6 +158,7 @@ function Site({ site, runs, now, canEmail, scheduled }: { site: WeeklySite; runs
           </details>
         </div>
       </div>
+      )}
 
       {runs.length > 0 && (
         <details className="admin-history">

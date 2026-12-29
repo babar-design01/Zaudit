@@ -67,8 +67,34 @@
   font-weight: 600;
 }
 
-.admin-signout {
+.admin-me {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
   margin-top: auto;
+}
+
+.admin-me p {
+  margin: 0;
+  padding: 0 8px;
+  font-size: 13px;
+  line-height: 20px;
+  color: var(--ink-muted);
+  overflow-wrap: anywhere;
+}
+
+.admin-me b {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.admin-me a {
+  color: var(--ink-secondary);
+}
+
+.admin-me a[aria-current='page'] {
+  color: var(--accent-fg);
+  font-weight: 600;
 }
 
 .admin-signout button {
@@ -670,7 +696,10 @@
     margin: -10px 0;
   }
 
-  .admin-signout {
+  .admin-me {
+    flex-direction: row;
+    align-items: center;
+    gap: 8px;
     margin: 0 0 0 auto;
   }
 
@@ -1663,4 +1692,122 @@
   .admin-add {
     min-height: 40px;
   }
+}
+
+/* ---- users and permissions ---- */
+
+.admin-perms {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.admin-perms legend {
+  padding: 0;
+  margin-bottom: 4px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink-secondary);
+}
+
+.admin-perms > small {
+  font-size: 13px;
+  color: var(--ink-muted);
+}
+
+.admin-perms-quick {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--ink-muted);
+}
+
+.admin-perms-quick .admin-button {
+  min-height: 32px;
+  padding: 0 12px;
+  font-size: 13px;
+}
+
+.admin-perms .admin-table tbody th {
+  color: var(--ink);
+  white-space: normal;
+  border-top: 0;
+}
+
+.admin-perms .admin-table tbody th small {
+  font-weight: 400;
+  color: var(--ink-muted);
+}
+
+.admin-table .center {
+  width: 96px;
+  text-align: center;
+}
+
+.admin-perms .admin-table tbody tr:last-child th {
+  border-bottom: 0;
+}
+
+@media (max-width: 600px) {
+  .admin-table .center {
+    width: 56px;
+    padding-left: 4px;
+    padding-right: 4px;
+    white-space: normal;
+  }
+
+  .admin-perms .admin-table thead th.center {
+    font-size: 12px;
+    line-height: 16px;
+  }
+}
+
+.admin-perms input[type='radio'] {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: var(--action);
+  cursor: pointer;
+}
+
+.admin-form .admin-perms input[type='radio'] {
+  height: 18px;
+  padding: 0;
+}
+
+.admin-password {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.admin-password input {
+  flex: 1 1 220px;
+  font-family: var(--font-mono, monospace) !important;
+  letter-spacing: 0.02em;
+}
+
+.admin-password .admin-button {
+  font-weight: 600;
+}
+
+.admin-blank h2,
+.admin-noaccess h2 {
+  margin: 0;
+}
+
+.admin-noaccess p {
+  margin: 0;
+  color: var(--ink-secondary);
+}
+
+.admin-signin small {
+  font-weight: 400;
+  color: var(--ink-muted);
 }

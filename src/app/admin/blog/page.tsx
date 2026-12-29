@@ -1,11 +1,10 @@
+import { can } from '@/lib/admin';
+import { gate } from '@/components/admin/gate';
 import Link from 'next/link';
-import { notFound } from 'next/navigation';
 import { AdminShell } from '@/components/admin/AdminShell';
 import { one, type Asked } from '@/components/admin/filters';
 import { whenLabel } from '@/components/admin/format';
-import { SignIn } from '@/components/admin/SignIn';
 import { POSTS, formatDate, type Post } from '@/content/blog';
-import { adminEnabled, isAdmin } from '@/lib/admin';
 import { storageReady } from '@/lib/blob-store';
 import { listArticles } from '@/lib/blog/store';
 import { deleteArticle, unpublish } from './actions';
@@ -27,8 +26,9 @@ const About = ({ post }: { post: Post }) => (
 
 /** Every article: the ones written here, which can be changed, and the ones that came with the website. */
 export default async function BlogAdmin({ searchParams }: { searchParams: Promise<Asked> }) {
-  if (!adminEnabled()) notFound();
-  if (!(await isAdmin())) return <SignIn />;
+  const g = await gate('blog');
+  if ('page' in g) return g.page;
+  const editable = can(g.me, 'blog', 'edit');
 
   const done = one((await searchParams).done);
   const articles = await listArticles();
@@ -39,9 +39,11 @@ export default async function BlogAdmin({ searchParams }: { searchParams: Promis
       title="Blog"
       actions={
         // A plain link: following it makes a new article, so it must not be fetched ahead of time.
-        <a href="/admin/blog/new" className="admin-button">
-          New article
-        </a>
+        editable && (
+          <a href="/admin/blog/new" className="admin-button">
+            New article
+          </a>
+        )
       }
     >
       {!storageReady() && <p className="admin-notice">Nothing can be saved yet: this deployment has no Blob storage.</p>}
@@ -77,7 +79,7 @@ export default async function BlogAdmin({ searchParams }: { searchParams: Promis
                 {articles.map((a) => (
                   <tr key={a.id}>
                     <td className="admin-lead">
-                      <Link href={`/admin/blog/${a.id}`}>{a.post.title || 'Untitled'}</Link>
+                      <Link href={editable ? `/admin/blog/${a.id}` : `/admin/blog/${a.id}/preview`}>{a.post.title || 'Untitled'}</Link>
                       {a.live && <small>/blog/{a.live.post.slug}</small>}
                     </td>
                     <td>
@@ -95,7 +97,7 @@ export default async function BlogAdmin({ searchParams }: { searchParams: Promis
                             View
                           </a>
                         )}
-                        {a.live && (
+                        {editable && a.live && (
                           <details className="admin-confirm">
                             <summary>Take off website</summary>
                             <form action={unpublish}>
@@ -107,6 +109,7 @@ export default async function BlogAdmin({ searchParams }: { searchParams: Promis
                             </form>
                           </details>
                         )}
+                        {editable && (
                         <details className="admin-confirm">
                           <summary>Delete</summary>
                           <form action={deleteArticle}>
@@ -117,6 +120,7 @@ export default async function BlogAdmin({ searchParams }: { searchParams: Promis
                             </button>
                           </form>
                         </details>
+                        )}
                       </div>
                     </td>
                   </tr>

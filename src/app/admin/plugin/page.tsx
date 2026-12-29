@@ -1,8 +1,6 @@
-import { notFound } from 'next/navigation';
+import { gate } from '@/components/admin/gate';
 import { AdminShell } from '@/components/admin/AdminShell';
 import { whenLabel } from '@/components/admin/format';
-import { SignIn } from '@/components/admin/SignIn';
-import { adminEnabled, isAdmin } from '@/lib/admin';
 import { countryName } from '@/lib/usage';
 import { listPluginEvents, summarizePlugin, type PluginEvent, type Tally } from '@/lib/plugin-usage';
 
@@ -16,8 +14,8 @@ const RECENT_MAX = 200;
  * makes for itself, not people.
  */
 export default async function PluginAdminPage() {
-  if (!adminEnabled()) notFound();
-  if (!(await isAdmin())) return <SignIn />;
+  const g = await gate('plugin');
+  if ('page' in g) return g.page;
 
   const events = await listPluginEvents();
   const s = summarizePlugin(events);

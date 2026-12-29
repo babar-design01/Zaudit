@@ -1,11 +1,9 @@
+import { gate } from '@/components/admin/gate';
 import Link from 'next/link';
-import { notFound } from 'next/navigation';
 import { AdminFilters } from '@/components/admin/AdminFilters';
 import { AdminShell } from '@/components/admin/AdminShell';
 import { AuditsTable } from '@/components/admin/AuditsTable';
 import { countryOptions, filterQuery, filterRuns, one, readFilters, type Asked } from '@/components/admin/filters';
-import { SignIn } from '@/components/admin/SignIn';
-import { adminEnabled, isAdmin } from '@/lib/admin';
 import { listRuns } from '@/lib/usage';
 
 export const dynamic = 'force-dynamic';
@@ -14,8 +12,8 @@ const PAGE_SIZE = 50;
 
 /** Every audit, searchable. `person` comes from the Visitors page and narrows it to one person. */
 export default async function AuditsPage({ searchParams }: { searchParams: Promise<Asked> }) {
-  if (!adminEnabled()) notFound();
-  if (!(await isAdmin())) return <SignIn />;
+  const g = await gate('audits');
+  if ('page' in g) return g.page;
 
   const asked = await searchParams;
   const filters = readFilters(asked);

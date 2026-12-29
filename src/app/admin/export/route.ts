@@ -1,5 +1,5 @@
 import { filterPeople, filterRuns, readFilters } from '@/components/admin/filters';
-import { isAdmin } from '@/lib/admin';
+import { can, getAdmin } from '@/lib/admin';
 import { listInbox } from '@/lib/inbox';
 import { filterLeads, leadsFrom, leadsToCsv, listMarks, readLeadFilters } from '@/lib/leads';
 import { listRuns, peopleToCsv, runsToCsv } from '@/lib/usage';
@@ -9,9 +9,10 @@ export const dynamic = 'force-dynamic';
 
 /** GET /admin/export — the audits the page is showing, the people with `?view=visitors`, or the leads with `?view=leads`. */
 export async function GET(request: Request) {
-  if (!(await isAdmin())) return new Response('Not found', { status: 404 });
   const asked = new URL(request.url).searchParams;
   const view = (['visitors', 'leads'] as const).find((v) => v === asked.get('view')) ?? 'audits';
+  // A download is part of looking at that page, so it needs the same permission.
+  if (!can(await getAdmin(), view)) return new Response('Not found', { status: 404 });
   const runs = await listRuns();
   let csv: string;
   if (view === 'leads') {

@@ -1,10 +1,9 @@
+import { gate } from '@/components/admin/gate';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { AdminShell } from '@/components/admin/AdminShell';
 import { BlogEditor } from '@/components/admin/BlogEditor';
-import { SignIn } from '@/components/admin/SignIn';
 import { POSTS } from '@/content/blog';
-import { adminEnabled, isAdmin } from '@/lib/admin';
 import { storageReady } from '@/lib/blob-store';
 import { blankPost } from '@/lib/blog/article';
 import { listArticles, safeId } from '@/lib/blog/store';
@@ -13,8 +12,8 @@ export const dynamic = 'force-dynamic';
 
 /** Write or change one article. An id nothing is saved under is a new one. */
 export default async function EditArticle({ params }: { params: Promise<{ id: string }> }) {
-  if (!adminEnabled()) notFound();
-  if (!(await isAdmin())) return <SignIn />;
+  const g = await gate('blog', 'edit');
+  if ('page' in g) return g.page;
   const { id } = await params;
   if (!safeId(id)) notFound();
 

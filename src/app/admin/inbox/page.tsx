@@ -1,11 +1,9 @@
+import { gate } from '@/components/admin/gate';
 import Link from 'next/link';
-import { notFound } from 'next/navigation';
 import { AdminShell } from '@/components/admin/AdminShell';
 import { one, type Asked } from '@/components/admin/filters';
 import { whenLabel } from '@/components/admin/format';
-import { SignIn } from '@/components/admin/SignIn';
 import { Tile } from '@/components/admin/Tile';
-import { adminEnabled, isAdmin } from '@/lib/admin';
 import { storageReady } from '@/lib/blob-store';
 import { listInbox, type Kind, type Status, type Summary } from '@/lib/inbox';
 import { mailReady } from '@/lib/mail';
@@ -32,8 +30,8 @@ const about = (m: Summary) => (m.kind === 'plan' ? `Plan: ${m.plan}` : m.kind ==
 
 /** Everything sent through the contact form. The ones that wait for an answer come first. */
 export default async function InboxPage({ searchParams }: { searchParams: Promise<Asked> }) {
-  if (!adminEnabled()) notFound();
-  if (!(await isAdmin())) return <SignIn />;
+  const g = await gate('inbox');
+  if ('page' in g) return g.page;
 
   const asked = await searchParams;
   const q = one(asked.q).trim();

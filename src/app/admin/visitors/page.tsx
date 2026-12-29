@@ -1,12 +1,10 @@
+import { gate } from '@/components/admin/gate';
 import Link from 'next/link';
-import { notFound } from 'next/navigation';
 import { AdminFilters } from '@/components/admin/AdminFilters';
 import { AdminShell } from '@/components/admin/AdminShell';
 import { Where, Who } from '@/components/admin/AuditsTable';
 import { countryOptions, filterPeople, filterQuery, readFilters, type Asked } from '@/components/admin/filters';
 import { whenLabel } from '@/components/admin/format';
-import { SignIn } from '@/components/admin/SignIn';
-import { adminEnabled, isAdmin } from '@/lib/admin';
 import { listRuns } from '@/lib/usage';
 
 export const dynamic = 'force-dynamic';
@@ -15,8 +13,8 @@ const TABLE_MAX = 500;
 
 /** Everyone who has run an audit. Someone who only looked at the site is not recorded. */
 export default async function VisitorsPage({ searchParams }: { searchParams: Promise<Asked> }) {
-  if (!adminEnabled()) notFound();
-  if (!(await isAdmin())) return <SignIn />;
+  const g = await gate('visitors');
+  if ('page' in g) return g.page;
 
   // Someone is listed when at least one of their audits matches, so this page has no person filter of its own.
   const filters = { ...readFilters(await searchParams), person: '' };

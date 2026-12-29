@@ -1,12 +1,10 @@
+import { gate } from '@/components/admin/gate';
 import Link from 'next/link';
-import { notFound } from 'next/navigation';
 import { AdminShell } from '@/components/admin/AdminShell';
 import { one, type Asked } from '@/components/admin/filters';
 import { RANGES, inRange, rangeOf, whenLabel } from '@/components/admin/format';
-import { SignIn } from '@/components/admin/SignIn';
 import { Tile } from '@/components/admin/Tile';
 import { WorldMap } from '@/components/admin/WorldMap';
-import { adminEnabled, isAdmin } from '@/lib/admin';
 import { PRODUCTS, placesFrom } from '@/lib/places';
 import { listPluginEvents } from '@/lib/plugin-usage';
 import { listRuns } from '@/lib/usage';
@@ -17,8 +15,8 @@ const CITIES = 3;
 
 /** Where in the world the website, the Chrome extension and the Figma plugin are used. */
 export default async function MapPage({ searchParams }: { searchParams: Promise<Asked> }) {
-  if (!adminEnabled()) notFound();
-  if (!(await isAdmin())) return <SignIn />;
+  const g = await gate('map');
+  if ('page' in g) return g.page;
 
   const asked = await searchParams;
   const range = rangeOf(one(asked.range), 'all');

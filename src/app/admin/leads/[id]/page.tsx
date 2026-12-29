@@ -1,11 +1,10 @@
+import { can } from '@/lib/admin';
+import { gate } from '@/components/admin/gate';
 import Link from 'next/link';
-import { notFound } from 'next/navigation';
 import { AdminShell } from '@/components/admin/AdminShell';
 import { AuditsTable } from '@/components/admin/AuditsTable';
 import { one, type Asked } from '@/components/admin/filters';
 import { place, whenLabel } from '@/components/admin/format';
-import { SignIn } from '@/components/admin/SignIn';
-import { adminEnabled, isAdmin } from '@/lib/admin';
 import { listInbox } from '@/lib/inbox';
 import { INTERESTS, NOTE_MAX, STAGES, leadMail, leadsFrom, listMarks } from '@/lib/leads';
 import { SITE } from '@/lib/page-meta';
@@ -18,8 +17,9 @@ const AUDITS_SHOWN = 20;
 
 /** One person: why they look interested, where things stand, and everything they have done. */
 export default async function LeadPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<Asked> }) {
-  if (!adminEnabled()) notFound();
-  if (!(await isAdmin())) return <SignIn />;
+  const g = await gate('leads');
+  if ('page' in g) return g.page;
+  const editable = can(g.me, 'leads', 'edit');
 
   const [{ id }, asked] = await Promise.all([params, searchParams]);
   const [runs, inbox, marks] = await Promise.all([listRuns(), listInbox(), listMarks()]);
@@ -76,6 +76,7 @@ export default async function LeadPage({ params, searchParams }: { params: Promi
           </div>
         </dl>
 
+        {editable ? (
         <form action={saveLead} className="admin-form admin-stage">
           <input type="hidden" name="id" value={lead.id} />
           <label>
@@ -99,6 +100,12 @@ export default async function LeadPage({ params, searchParams }: { params: Promi
             </a>
           </div>
         </form>
+        ) : (
+          <p className="admin-muted">
+            Stage: <b>{STAGES.find((s) => s.id === lead.stage)?.label}</b>
+            {lead.note && <> · {lead.note}</>}
+          </p>
+        )}
       </section>
 
       {lead.messages.length > 0 && (

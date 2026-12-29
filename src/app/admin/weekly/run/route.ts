@@ -1,4 +1,4 @@
-import { isAdmin } from '@/lib/admin';
+import { can, getAdmin } from '@/lib/admin';
 import { baseUrl, runWeekly } from '@/lib/weekly/run';
 import { getSite } from '@/lib/weekly/store';
 
@@ -8,7 +8,7 @@ export const maxDuration = 300;
 
 /** POST /admin/weekly/run  { id, email } — "Audit now". Under /admin because that is where the admin cookie is sent. */
 export async function POST(request: Request) {
-  if (!(await isAdmin())) return new Response('Not found', { status: 404 });
+  if (!can(await getAdmin(), 'weekly', 'edit')) return new Response('Not found', { status: 404 });
   const body = (await request.json().catch(() => ({}))) as { id?: unknown; email?: unknown };
   const site = typeof body.id === 'string' ? await getSite(body.id) : null;
   if (!site) return Response.json({ error: 'That website is no longer on the list.' }, { status: 404 });

@@ -2,7 +2,7 @@
 
 import { revalidatePath, updateTag } from 'next/cache';
 import { redirect } from 'next/navigation';
-import { isAdmin } from '@/lib/admin';
+import { can, getAdmin, mustCan } from '@/lib/admin';
 import { checkPost, cleanPost, isReady } from '@/lib/blog/article';
 import { BLOG_TAG, getArticle, listArticles, putArticle, removeArticle, safeId, unpublishArticle } from '@/lib/blog/store';
 
@@ -26,7 +26,9 @@ export type Saved = { ok: true; version: number; live: boolean; slug: string } |
  * the editor opened, so two people cannot quietly overwrite each other.
  */
 export async function saveArticle(id: string, version: number, value: unknown, publish: boolean): Promise<Saved> {
-  if (!(await isAdmin())) return { ok: false, message: 'You have been signed out. Sign in again in another tab, then save.' };
+  const me = await getAdmin();
+  if (!me) return { ok: false, message: 'You have been signed out. Sign in again in another tab, then save.' };
+  if (!can(me, 'blog', 'edit')) return { ok: false, message: 'Your account can view the blog but not change it. Ask the owner for edit permission.' };
   if (!safeId(id)) return { ok: false, message: 'This page has a wrong address. Go back to Blog and open the article again.' };
   try {
     const articles = await listArticles();
@@ -51,7 +53,7 @@ export async function saveArticle(id: string, version: number, value: unknown, p
 }
 
 async function change(form: FormData, act: (id: string) => Promise<void>, done: string) {
-  if (!(await isAdmin())) redirect('/admin');
+  await mustCan('blog');
   const id = String(form.get('id') ?? '');
   let result = done;
   try {
