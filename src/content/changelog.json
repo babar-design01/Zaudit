@@ -2,6 +2,17 @@
   "_readme": "Release notes for /changelog. Add an entry here, newest or oldest anywhere: the page sorts by date. No code change needed. Dates are YYYY-MM-DD; write each item as one plain sentence a customer would understand.",
   "entries": [
     {
+      "date": "2026-12-29",
+      "title": "WordPress sites, and no score for missing pages",
+      "items": [
+        "Fixed: websites hosted by WordPress.com were refused as if they were private. They can now be audited.",
+        "A page that does not exist, or that answers with a server error, is no longer given a score. You are told what went wrong instead.",
+        "Fixed: on wide screens the numbered marks in a report sat slightly above the element they point at. They now sit exactly on it.",
+        "The screenshots in a report are sharper.",
+        "The advice for unlabelled buttons and form fields now gives a real example to copy, instead of a placeholder."
+      ]
+    },
+    {
       "date": "2026-12-13",
       "title": "Whole-page audits and a score you can compare",
       "items": [

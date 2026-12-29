@@ -408,8 +408,9 @@ function IssueSlide({ finding, index, total, page, host }: { finding: Finding; i
               style={{
                 position: 'relative',
                 width: '100%',
+                // No height cap: the marks are placed as a share of the whole first
+                // screen, so a shorter box would draw every one of them too high.
                 aspectRatio: `${VIEWPORT.width} / ${VIEWPORT.height}`,
-                maxHeight: 720,
                 background: '#EEF1F6',
                 border: `1px solid ${color.border}`,
                 borderRadius: radius.lg,

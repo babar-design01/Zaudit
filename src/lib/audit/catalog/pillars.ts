@@ -785,7 +785,7 @@ export const CRITERIA: CriterionDef[] = [
     method: 'auto',
     severityBase: 4,
     checks: ['ACC-004', 'ACC-022'],
-    why: 'An unlabelled field is announced as "edit text, blank". The form cannot be completed by anyone using a screen reader.',
+    why: 'A screen reader announces an unlabelled button as just "button" and an unlabelled field as "edit text, blank", so people who rely on one cannot tell what it is for.',
   },
   {
     id: 'AC-05',

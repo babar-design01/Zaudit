@@ -13,9 +13,11 @@ import { classifyBySignals } from '../src/lib/audit/classify';
 import type { ContractFinding, PageType, PageTypeResult, RuleOutcome } from '../src/lib/audit/contract';
 import { docFacts, parseHtml } from '../src/lib/audit/document';
 import { MISSING_CHECKS, ORPHAN_CHECKS } from '../src/lib/audit/catalog';
+import { brokenPage } from '../src/lib/audit/engine';
 import { citesConformance, evaluate, holdAssisted, type Evaluation } from '../src/lib/audit/evaluate';
 import { GOALS, type GoalId, combineGoals, toggleGoal } from '../src/lib/audit/framework';
 import { applyReview, fixProblem, proseProblem, type ReviewReply } from '../src/lib/audit/review';
+import { isPrivateAddress } from '../src/lib/audit/net';
 import { score } from '../src/lib/audit/score';
 import { acceptExpertReply, type ExpertReply } from '../src/lib/audit/expert';
 import type { Anchor } from '../src/lib/audit/probe-anchors';
@@ -324,6 +326,15 @@ const says = (o: { status: string; note: string | null }) => `${o.status}: ${o.n
 const firing = (fs: ContractFinding[], id: string) => fs.filter((f) => f.ruleId === id);
 
 async function main() {
+  console.log('\nWhat can be audited at all');
+  // The server must never be sent to a private address, and a public one must not be mistaken for it.
+  const closed = ['127.0.0.1', '10.0.0.1', '172.16.0.1', '192.168.1.1', '169.254.169.254', '100.64.0.1', '192.0.0.1', '192.0.2.1', '198.18.0.1', '0.0.0.0', '224.0.0.1', '::1', 'fd00::1', '::ffff:127.0.0.1'].filter((ip) => !isPrivateAddress(ip));
+  check('private and reserved addresses are refused', !closed.length, closed.join(', '));
+  const open = ['192.0.78.9', '192.0.66.2', '192.1.0.1', '8.8.8.8', '172.32.0.1', '2606:4700::1111'].filter(isPrivateAddress);
+  check('public addresses are allowed, WordPress.com among them', !open.length, open.join(', '));
+  check('a missing page or a server error is not audited', [404, 410, 500, 502].every((s) => brokenPage('acme.test', s) !== null));
+  check('a page that loaded is', [200, 204, 304, null].every((s) => brokenPage('acme.test', s) === null));
+
   console.log('\nBAD fixture');
   const bad = await run('BAD', BAD);
   const expectFail = [

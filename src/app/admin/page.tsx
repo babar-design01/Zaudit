@@ -3,7 +3,7 @@ import { notFound } from 'next/navigation';
 import { AdminFilters } from '@/components/admin/AdminFilters';
 import { AdminShell } from '@/components/admin/AdminShell';
 import { AuditsTable } from '@/components/admin/AuditsTable';
-import { filterQuery, filterRuns, matching, one, readFilters, type Asked } from '@/components/admin/filters';
+import { countryOptions, filterQuery, filterRuns, matching, one, readFilters, type Asked } from '@/components/admin/filters';
 import { dayKey, dayLabel, days } from '@/components/admin/format';
 import { SignIn } from '@/components/admin/SignIn';
 import { adminEnabled, isAdmin } from '@/lib/admin';
@@ -27,7 +27,7 @@ export default async function OverviewPage({ searchParams }: { searchParams: Pro
 
   return (
     <AdminShell active="overview" title="Overview">
-      <AdminFilters filters={filters} path="/admin" />
+      <AdminFilters filters={filters} path="/admin" countries={countryOptions(all)} />
 
       <div className="admin-tiles">
         <Tile label="Audits" value={s.audits} note={s.cached ? `${s.cached} answered from cache` : undefined} />

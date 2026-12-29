@@ -12,6 +12,7 @@
     "lint": "next lint",
     "typecheck": "tsc --noEmit",
     "test:audit": "tsx scripts/audit-fixtures.ts",
+    "audit:benchmark": "tsx scripts/audit-benchmark.ts",
     "db:push": "drizzle-kit push",
     "db:studio": "drizzle-kit studio",
     "test:site": "tsx scripts/site-checks.ts",

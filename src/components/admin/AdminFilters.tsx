@@ -1,9 +1,10 @@
 import Link from 'next/link';
 import { RANGES } from './format';
-import { SOURCES, STATUSES, type Filters } from './filters';
+import { CountryPicker } from './CountryPicker';
+import { SOURCES, STATUSES, type CountryOption, type Filters } from './filters';
 
-/** The same four filters on every admin page. `path` is the page itself, which is where Clear goes. */
-export function AdminFilters({ filters, path }: { filters: Filters; path: string }) {
+/** The same filters on every admin page. `path` is the page itself, which is where Clear goes. */
+export function AdminFilters({ filters, path, countries }: { filters: Filters; path: string; countries: CountryOption[] }) {
   return (
     <form method="get" className="admin-filters">
       <label>
@@ -21,6 +22,7 @@ export function AdminFilters({ filters, path }: { filters: Filters; path: string
           ))}
         </select>
       </label>
+      <CountryPicker key={filters.countries.join(',')} options={countries} selected={filters.countries} />
       <label>
         From
         <select name="source" defaultValue={filters.source}>

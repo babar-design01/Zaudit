@@ -305,7 +305,7 @@ const ACC_004: Evaluator = (ctx) => {
         // UX-014 describes the same defect when the placeholder is all there is.
         defect: `label:${x.selector}`,
         fixVars: {
-          id: x.idAttr ?? (x.nameAttr ? `${x.nameAttr}" (add id="${x.nameAttr}" to the field)` : '{id}'),
+          id: x.idAttr ?? (x.nameAttr ? `${x.nameAttr}" (add id="${x.nameAttr}" to the field)` : 'email" (add id="email", or a name that suits the field, to the input)'),
           visible_text: x.placeholder || (x.nameAttr ? x.nameAttr.replace(/[-_]/g, ' ') : '{visible_text}'),
         },
       },

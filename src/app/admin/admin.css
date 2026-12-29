@@ -343,6 +343,168 @@
   cursor: pointer;
 }
 
+.admin-country {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.admin-country-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink-secondary);
+}
+
+.admin-filters .admin-country-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 190px;
+  max-width: 280px;
+  font-weight: 400;
+  color: var(--ink);
+  background: var(--surface);
+  border-color: var(--border-strong);
+  text-align: left;
+}
+
+.admin-country-button > span {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.admin-country-button svg {
+  flex: none;
+  color: var(--ink-muted);
+}
+
+.admin-country-button[aria-expanded='true'] {
+  border-color: var(--blue);
+  box-shadow: 0 0 0 1px var(--blue);
+}
+
+.admin-country-count {
+  flex: none;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  font-size: 12px;
+  line-height: 20px;
+  font-weight: 600;
+  text-align: center;
+  color: #fff;
+  background: var(--blue);
+  border-radius: 10px;
+}
+
+.admin-country-panel {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  width: 300px;
+  max-width: calc(100vw - 24px);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  box-shadow: 0 12px 32px rgba(10, 11, 13, 0.14);
+}
+
+.admin-country-panel[hidden] {
+  display: none;
+}
+
+.admin-filters .admin-country-search {
+  height: 36px;
+  margin: 10px 10px 6px;
+}
+
+.admin-country-tools {
+  display: flex;
+  justify-content: space-between;
+  padding: 0 12px 6px;
+}
+
+.admin-filters .admin-country-tools button {
+  height: 28px;
+  padding: 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--blue);
+  background: none;
+  border: 0;
+}
+
+.admin-filters .admin-country-tools button:disabled {
+  color: var(--ink-muted);
+  cursor: default;
+}
+
+.admin-country-list {
+  max-height: 280px;
+  margin: 0;
+  padding: 4px 0;
+  overflow-y: auto;
+  list-style: none;
+  border-top: 1px solid var(--border);
+}
+
+/* Overrides the filter bar's stacked labels: a box, a name and a count on one line. */
+.admin-filters .admin-country-list label {
+  display: flex;
+  flex: none;
+  flex-direction: row;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 12px;
+  font-size: 14px;
+  font-weight: 400;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.admin-country-list label:hover {
+  background: var(--bg-subtle, rgba(10, 11, 13, 0.04));
+}
+
+.admin-filters .admin-country-list input {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  padding: 0;
+  accent-color: var(--blue);
+}
+
+.admin-country-list span {
+  flex: 1;
+}
+
+.admin-country-list small {
+  font-size: 12px;
+  color: var(--ink-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.admin-country-none {
+  padding: 10px 12px;
+  font-size: 13px;
+  color: var(--ink-muted);
+}
+
+.admin-country-foot {
+  margin: 0;
+  padding: 8px 12px;
+  font-size: 12px;
+  color: var(--ink-muted);
+  border-top: 1px solid var(--border);
+}
+
 .admin-main .admin-clear {
   display: inline-flex;
   align-items: center;

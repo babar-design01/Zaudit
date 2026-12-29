@@ -144,8 +144,8 @@ export async function annotate(
   return { findings: out, pins };
 }
 
-/** The first screen, scaled for the results column. */
-export async function overview(screenshot: Buffer, width = 760) {
+/** The first screen, as sharp as it was captured: the report shows it up to 1280px wide. */
+export async function overview(screenshot: Buffer, width: number = VIEWPORT.width) {
   try {
     const buffer = await sharp(screenshot)
       .resize({ width, fit: 'inside' })

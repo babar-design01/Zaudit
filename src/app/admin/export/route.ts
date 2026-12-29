@@ -18,7 +18,8 @@ export async function GET(request: Request) {
     const [inbox, marks] = await Promise.all([listInbox(), listMarks()]);
     csv = leadsToCsv(filterLeads(leadsFrom(runs, inbox, marks), readLeadFilters((name) => asked.get(name) ?? '')));
   } else {
-    const filters = readFilters(Object.fromEntries(asked));
+    // Countries repeat, so they are read as a list; everything else is single.
+    const filters = readFilters({ ...Object.fromEntries(asked), country: asked.getAll('country') });
     csv = view === 'visitors' ? peopleToCsv(filterPeople(runs, filters)) : runsToCsv(filterRuns(runs, filters));
   }
   const date = new Date().toISOString().slice(0, 10);

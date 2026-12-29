@@ -22,12 +22,13 @@ export class UnsafeUrlError extends Error {
 function isPrivateIPv4(ip: string): boolean {
   const p = ip.split('.').map(Number);
   if (p.length !== 4 || p.some((n) => !Number.isInteger(n) || n < 0 || n > 255)) return true;
-  const [a, b] = p;
+  const [a, b, c] = p;
   if (a === 0 || a === 10 || a === 127) return true;
   if (a === 169 && b === 254) return true; // link-local, incl. cloud metadata
   if (a === 172 && b >= 16 && b <= 31) return true;
   if (a === 192 && b === 168) return true;
-  if (a === 192 && b === 0) return true; // 192.0.0/24 protocol assignments
+  // Only these two /24s are reserved. The rest of 192.0/16 is public: WordPress.com serves its sites from 192.0.64/18.
+  if (a === 192 && b === 0 && (c === 0 || c === 2)) return true; // protocol assignments, documentation
   if (a === 100 && b >= 64 && b <= 127) return true; // CGNAT
   if (a === 198 && (b === 18 || b === 19)) return true; // benchmarking
   if (a >= 224) return true; // multicast and reserved

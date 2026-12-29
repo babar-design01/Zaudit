@@ -105,6 +105,11 @@ export async function audit(
     );
   }
 
+  // The site's error page is not the page that was asked for. Such a page is short
+  // and tidy, so it would score well: a missing address once came back as 90.
+  const broken = brokenPage(url.host, measured?.status ?? fetched?.status ?? null);
+  if (broken) throw new AuditError(broken);
+
   /* 1 — classify ------------------------------------------------------ */
   stage(1);
   const source = measured
@@ -301,6 +306,13 @@ export async function audit(
     fetchNote,
     captureNote,
   };
+}
+
+/** What to tell the reader when the address answered with an error page, or null when it did not. */
+export function brokenPage(host: string, status: number | null): string | null {
+  if (status === 404 || status === 410) return `${host} says this page does not exist (HTTP ${status}). Nothing was audited, so there is no score. Check the address and try again.`;
+  if (status != null && status >= 500) return `${host} answered with a server error (HTTP ${status}). Nothing was audited, so there is no score. Try again when the page loads normally.`;
+  return null;
 }
 
 /** Criteria in the catalog, for the interface to show what an audit covers. */

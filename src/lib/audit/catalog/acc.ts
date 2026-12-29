@@ -446,7 +446,7 @@ const rules: RuleDef[] = [
     evidenceFields: ['selector', 'screenshot_bbox', 'icon_ref'],
     whyItMatters:
       'Hamburger menus, close buttons and search icons announce as "button" with no meaning, blocking the primary navigation.',
-    fix: 'Add aria-label="{action}" to the control, not to the svg.',
+    fix: 'Add an aria-label that names the action, such as aria-label="Search", to the control itself, not to the svg.',
   },
   {
     id: 'ACC-023',

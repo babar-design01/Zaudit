@@ -3,7 +3,7 @@ import { notFound } from 'next/navigation';
 import { AdminFilters } from '@/components/admin/AdminFilters';
 import { AdminShell } from '@/components/admin/AdminShell';
 import { Where, Who } from '@/components/admin/AuditsTable';
-import { filterPeople, filterQuery, readFilters, type Asked } from '@/components/admin/filters';
+import { countryOptions, filterPeople, filterQuery, readFilters, type Asked } from '@/components/admin/filters';
 import { whenLabel } from '@/components/admin/format';
 import { SignIn } from '@/components/admin/SignIn';
 import { adminEnabled, isAdmin } from '@/lib/admin';
@@ -20,13 +20,14 @@ export default async function VisitorsPage({ searchParams }: { searchParams: Pro
 
   // Someone is listed when at least one of their audits matches, so this page has no person filter of its own.
   const filters = { ...readFilters(await searchParams), person: '' };
-  const people = filterPeople(await listRuns(), filters);
+  const all = await listRuns();
+  const people = filterPeople(all, filters);
   const withEmail = people.filter((p) => p.email).length;
   const returning = people.filter((p) => p.audits > 1).length;
 
   return (
     <AdminShell active="visitors" title="Visitors" actions={<a href={`/admin/export${filterQuery(filters, { view: 'visitors' })}`} className="admin-link">Download CSV</a>}>
-      <AdminFilters filters={filters} path="/admin/visitors" />
+      <AdminFilters filters={filters} path="/admin/visitors" countries={countryOptions(all)} />
 
       <div className="admin-tiles">
         <div className="admin-card admin-tile">

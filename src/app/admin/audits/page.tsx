@@ -3,7 +3,7 @@ import { notFound } from 'next/navigation';
 import { AdminFilters } from '@/components/admin/AdminFilters';
 import { AdminShell } from '@/components/admin/AdminShell';
 import { AuditsTable } from '@/components/admin/AuditsTable';
-import { filterQuery, filterRuns, one, readFilters, type Asked } from '@/components/admin/filters';
+import { countryOptions, filterQuery, filterRuns, one, readFilters, type Asked } from '@/components/admin/filters';
 import { SignIn } from '@/components/admin/SignIn';
 import { adminEnabled, isAdmin } from '@/lib/admin';
 import { listRuns } from '@/lib/usage';
@@ -19,7 +19,8 @@ export default async function AuditsPage({ searchParams }: { searchParams: Promi
 
   const asked = await searchParams;
   const filters = readFilters(asked);
-  const runs = filterRuns(await listRuns(), filters);
+  const all = await listRuns();
+  const runs = filterRuns(all, filters);
 
   const pages = Math.max(1, Math.ceil(runs.length / PAGE_SIZE));
   const page = Math.min(pages, Math.max(1, Number(one(asked.page)) || 1));
@@ -28,7 +29,7 @@ export default async function AuditsPage({ searchParams }: { searchParams: Promi
 
   return (
     <AdminShell active="audits" title="Audits" actions={<a href={`/admin/export${filterQuery(filters)}`} className="admin-link">Download CSV</a>}>
-      <AdminFilters filters={filters} path="/admin/audits" />
+      <AdminFilters filters={filters} path="/admin/audits" countries={countryOptions(all)} />
       {filters.person && (
         <p className="admin-filtered">
           Showing one person&apos;s audits. <Link href={`/admin/audits${filterQuery({ ...filters, person: '' })}`}>Show everyone</Link>
