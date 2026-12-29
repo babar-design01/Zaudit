@@ -2,10 +2,11 @@
 
 /* Ported from design/Report.dc.html — values transcribed by script, not by hand. */
 
-import { useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import type { AuditResult } from '@/lib/audit/types';
 import { mergeByRule } from '@/lib/audit/issues';
 import { PLAN_CHOICES, paidPlan, planLabel, planMessage, planSummary, type PlanChoice } from '@/lib/plan-request';
+import { TRAP_FIELD } from '@/lib/spam';
 import { TURNSTILE_SITE_KEY, Turnstile } from './Turnstile';
 
 /** Where a message goes when the server has no way to send mail. */
@@ -39,6 +40,11 @@ export function Contact({ result, plan: initialPlan = null, page = false }: { re
   const [captcha, setCaptcha] = useState<string | null>(null);
   const [captchaFailed, setCaptchaFailed] = useState(false);
   const [captchaRound, setCaptchaRound] = useState(0);
+  // When the form appeared: people take a while to fill it in, robots send it at once.
+  const shownAt = useRef(0);
+  useEffect(() => {
+    shownAt.current = Date.now();
+  }, []);
 
   const submit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -52,7 +58,7 @@ export function Contact({ result, plan: initialPlan = null, page = false }: { re
     const about = result ? { reportId: result.id, reportUrl: window.location.href, host: hostOf(result.finalUrl), score: result.overall, findings: mergeByRule(result.findings).length } : {};
     // The plan goes as its label ("Pro", "Not sure yet"), which is what the email shows.
     const planSent = data.plan ? planLabel(data.plan as PlanChoice) : '';
-    const payload = { ...data, plan: planSent, ...about, captcha };
+    const payload = { ...data, plan: planSent, ...about, captcha, elapsed: Date.now() - shownAt.current };
     const requested = paidPlan((data.plan as PlanChoice) || null);
     setBusy(true);
     setProblem(null);
@@ -106,6 +112,11 @@ export function Contact({ result, plan: initialPlan = null, page = false }: { re
             <div aria-hidden="true" data-dots="" style={{ position: "absolute", top: "0", bottom: "0", left: "0", width: "72px", backgroundImage: "radial-gradient(circle, rgba(10, 11, 13, 0.0) 0, rgba(10, 11, 13, 0) 100%), radial-gradient(circle, #5E9BFF 1.2px, transparent 1.6px), linear-gradient(180deg, rgba(168, 243, 255, 0) 0%, rgba(168, 243, 255, 0.55) 25%, rgba(94, 155, 255, 0.45) 55%, rgba(127, 178, 255, 0.35) 80%, rgba(127, 178, 255, 0) 100%)", backgroundSize: "auto, 9px 9px, auto", WebkitMaskImage: "linear-gradient(180deg, transparent, #000 18%, #000 82%, transparent)", maskImage: "linear-gradient(180deg, transparent, #000 18%, #000 82%, transparent)" }}></div>
             <div aria-hidden="true" data-dots="" style={{ position: "absolute", top: "0", bottom: "0", right: "0", width: "72px", backgroundImage: "radial-gradient(circle, rgba(10, 11, 13, 0.0) 0, rgba(10, 11, 13, 0) 100%), radial-gradient(circle, #5E9BFF 1.2px, transparent 1.6px), linear-gradient(180deg, rgba(168, 243, 255, 0) 0%, rgba(168, 243, 255, 0.55) 25%, rgba(94, 155, 255, 0.45) 55%, rgba(127, 178, 255, 0.35) 80%, rgba(127, 178, 255, 0) 100%)", backgroundSize: "auto, 9px 9px, auto", WebkitMaskImage: "linear-gradient(180deg, transparent, #000 18%, #000 82%, transparent)", maskImage: "linear-gradient(180deg, transparent, #000 18%, #000 82%, transparent)" }}></div>
             <form aria-label={result ? 'Ask us to fix these findings' : 'Contact us'} onSubmit={submit} noValidate={false} style={{ position: "relative", width: "100%", maxWidth: "520px", display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: "24px 16px" }}>
+              {/* A trap for robots: hidden from people and from screen readers, so only a robot fills it in. */}
+              <div aria-hidden="true" style={{ position: "absolute", left: "-10000px", top: "auto", width: "1px", height: "1px", overflow: "hidden" }}>
+                <label htmlFor="c-trap">Leave this empty</label>
+                <input id="c-trap" name={TRAP_FIELD} type="text" tabIndex={-1} autoComplete="off" defaultValue="" />
+              </div>
               {chosen && !sent && (
                 <div data-plan-summary aria-live="polite" style={{ gridColumn: "1 / -1", padding: "18px 20px", background: "var(--blue-tint)", border: "1px solid #D6E4FB", borderRadius: "8px", display: "flex", flexWrap: "wrap", alignItems: "baseline", justifyContent: "space-between", gap: "6px 16px" }}>
                   <span style={{ display: "flex", flexDirection: "column", gap: "2px" }}>

@@ -3,6 +3,7 @@ import { verifyCaptcha } from '@/lib/captcha';
 import { reportPath, saveMessage } from '@/lib/inbox';
 import { esc } from '@/lib/mail';
 import { PLAN_CHOICES } from '@/lib/plan-request';
+import { TRAP_FIELD, spamReason } from '@/lib/spam';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -51,6 +52,13 @@ export async function POST(request: Request) {
   }
 
   const website = clean(body.website, MAX.website);
+
+  // A robot is told it worked, so it has nothing to learn from, but nothing is kept or sent.
+  const robot = spamReason({ trap: body[TRAP_FIELD], elapsed: body.elapsed, name, email, website, message });
+  if (robot) {
+    console.info(`contact: dropped a robot's message (${robot})`);
+    return Response.json({ ok: true });
+  }
   // Sent as the label the form shows ("Pro", "Not sure yet"); anything else is dropped.
   const planText = clean(body.plan, 40);
   const plan = PLAN_CHOICES.find((c) => c.label === planText)?.label ?? '';
