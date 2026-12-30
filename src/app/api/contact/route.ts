@@ -102,7 +102,7 @@ export async function POST(request: Request) {
   const inAdmin = saved ? `${new URL(request.url).origin}/admin/inbox/${saved}` : null;
   const emailed = await tell({
     replyTo: email,
-    subject: reportUrl ? `UX audit fixes — ${host || 'a report'} — ${name}` : plan ? `Plan request: ${plan} — ${name}` : `ProCurveUX enquiry — ${name}`,
+    subject: reportUrl ? `Free review request — ${host || 'a report'} — ${name}` : plan ? `Plan request: ${plan} — ${name}` : `ProCurveUX enquiry — ${name}`,
     text: `${lines.map(([k, v]) => `${k}: ${v}`).join('\n')}\n\n${message}\n\n${inAdmin ? `Open in admin: ${inAdmin}\n` : ''}Reply to this email to answer ${name} directly.`,
     html:
       `<table>${lines.map(([k, v]) => `<tr><td style="padding:2px 12px 2px 0;color:#6b7280">${esc(k)}</td><td>${esc(v)}</td></tr>`).join('')}</table>` +
