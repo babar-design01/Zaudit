@@ -98,11 +98,17 @@ export async function POST(request: Request) {
     report: reportUrl ? { path: reportPath(reportUrl), host, score, issues: findings } : null,
   });
 
+  // Straight to the message in the admin, where it can be marked answered.
+  const inAdmin = saved ? `${new URL(request.url).origin}/admin/inbox/${saved}` : null;
   const emailed = await tell({
     replyTo: email,
-    subject: reportUrl ? `UX audit fixes — ${host || 'a report'} — ${name}` : plan ? `Plan request: ${plan}` : `ProCurveUX enquiry — ${name}`,
-    text: `${lines.map(([k, v]) => `${k}: ${v}`).join('\n')}\n\n${message}`,
-    html: `<table>${lines.map(([k, v]) => `<tr><td style="padding:2px 12px 2px 0;color:#6b7280">${esc(k)}</td><td>${esc(v)}</td></tr>`).join('')}</table><p style="white-space:pre-wrap">${esc(message)}</p>`,
+    subject: reportUrl ? `UX audit fixes — ${host || 'a report'} — ${name}` : plan ? `Plan request: ${plan} — ${name}` : `ProCurveUX enquiry — ${name}`,
+    text: `${lines.map(([k, v]) => `${k}: ${v}`).join('\n')}\n\n${message}\n\n${inAdmin ? `Open in admin: ${inAdmin}\n` : ''}Reply to this email to answer ${name} directly.`,
+    html:
+      `<table>${lines.map(([k, v]) => `<tr><td style="padding:2px 12px 2px 0;color:#6b7280">${esc(k)}</td><td>${esc(v)}</td></tr>`).join('')}</table>` +
+      `<p style="white-space:pre-wrap">${esc(message)}</p>` +
+      (inAdmin ? `<p><a href="${esc(inAdmin)}" style="display:inline-block;padding:10px 16px;background:#0a0b0d;color:#ffffff;text-decoration:none;border-radius:4px;font-weight:600">Open in admin</a></p>` : '') +
+      `<p style="color:#6b7280;font-size:13px">Reply to this email to answer ${esc(name)} directly.</p>`,
   });
 
   if (!saved && !emailed) return Response.json({ error: 'The message could not be kept or sent from the server.' }, { status: 503 });

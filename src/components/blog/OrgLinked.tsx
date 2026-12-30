@@ -6,7 +6,7 @@ const pattern = new RegExp(`(${names.map((n) => n.replace(/[.*+?^${}()|[\]\\]/g,
 
 /**
  * Text in which every organisation named in ORG_LINKS opens its own site, in a
- * new tab: "Co-Founder and Design Director, ZeeFrames" links ZeeFrames.
+ * new tab: "Co-Founder, ProCurveUX and ZeeFrames" links ZeeFrames.
  * The link keeps the surrounding text's colour and is told apart by its underline.
  */
 export function OrgLinked({ text }: { text: string }) {

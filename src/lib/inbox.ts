@@ -147,8 +147,8 @@ export async function waiting(): Promise<number> {
 
 /* ------------------------------------------------------------ one message */
 
-/** Keeps a message. False when there is nowhere to keep it or the store refused, so the caller can find another road. */
-export async function saveMessage(sent: Sent): Promise<boolean> {
+/** Keeps a message and answers with its id. Null when there is nowhere to keep it or the store refused, so the caller can find another road. */
+export async function saveMessage(sent: Sent): Promise<string | null> {
   const at = Date.now();
   const message: Message = { ...sent, id: `${at}-${randomBytes(5).toString('hex')}`, at };
   try {
@@ -156,17 +156,17 @@ export async function saveMessage(sent: Sent): Promise<boolean> {
       const { put } = await import('@vercel/blob');
       await put(nameOf(message), JSON.stringify(message), { access: 'private', contentType: 'application/json', addRandomSuffix: false });
     } else if (serverless()) {
-      return false;
+      return null;
     } else {
       const { mkdir, writeFile } = await import('node:fs/promises');
       await mkdir(`${DIR}/messages`, { recursive: true });
       await writeFile(`${DIR}/messages/${message.id}.json`, JSON.stringify(message));
     }
     counted = null;
-    return true;
+    return message.id;
   } catch (err) {
     console.error('inbox: could not keep a message —', err instanceof Error ? err.message : err);
-    return false;
+    return null;
   }
 }
 

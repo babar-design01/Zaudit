@@ -113,22 +113,24 @@ export type Author = {
  * Muhammad Babar: name and role as he gave them. Photo, bio facts and
  * expertise are from his site, babar.info (read 6 Nov 2026).
  * LinkedIn, Dribbble and Behance links as he gave them (6 Nov 2026).
+ * Roles updated 30 Dec 2026: Co-Founder of ProCurveUX; Co-Founder and MD of ZeeFrames.
  * TODO(content): his topics and education are to come from him.
  */
 export const AUTHORS = {
   'muhammad-babar': {
     name: 'Muhammad Babar',
     tagline: 'Product designer for SaaS, fintech and AI',
-    role: 'Co-Founder and Design Director, ZeeFrames',
+    role: 'Co-Founder, ProCurveUX and ZeeFrames',
     photo: '/blog/authors/muhammad-babar.webp',
     location: 'Lahore, Pakistan',
     bio: [
-      'Muhammad Babar is Co-Founder and Design Director at ZeeFrames, a digital design agency in Lahore. He has spent more than eight years designing SaaS, fintech and AI products, and has delivered over 300 projects across more than 20 industries.',
+      'Muhammad Babar is Co-Founder of ProCurveUX, and Co-Founder and Managing Director of ZeeFrames, a digital design agency in Lahore. He has spent more than eight years designing SaaS, fintech and AI products, and has delivered over 300 projects across more than 20 industries.',
       'His work runs from UX research and strategy through wireframes and prototypes to design systems and finished web and mobile apps. He works remotely with teams in the US, the UK, the Gulf and Australia.',
       'On the ProCurveUX blog he writes about the UX problems that quietly cost websites customers, and the specific changes that fix them.',
     ],
     roles: [
-      { title: 'Co-Founder and Design Director', org: 'ZeeFrames', href: 'https://zeeframes.com/', note: 'Digital design agency, Lahore.' },
+      { title: 'Co-Founder', org: 'ProCurveUX', note: 'Website UX audit tool.' },
+      { title: 'Co-Founder and Managing Director', org: 'ZeeFrames', href: 'https://zeeframes.com/', note: 'Digital design agency, Lahore.' },
     ],
     expertise: [
       'UX research and strategy',

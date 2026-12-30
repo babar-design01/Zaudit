@@ -29,7 +29,7 @@ export const post: Post = {
     {
       type: 'tip',
       label: 'Disclosure:',
-      text: 'I am Muhammad Babar, Co-Founder and Design Director at ZeeFrames, the design agency whose team builds ProCurveUX. ZeeFrames comes up later as one option. The advice applies whichever team you choose, including your own.',
+      text: 'I am Muhammad Babar, Co-Founder of ProCurveUX, and Co-Founder and Managing Director of ZeeFrames, the design agency whose team builds ProCurveUX. ZeeFrames comes up later as one option. The advice applies whichever team you choose, including your own.',
     },
 
     { type: 'h2', text: 'Start by triaging the report' },
