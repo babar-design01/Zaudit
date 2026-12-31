@@ -10,11 +10,12 @@ import * as heuristics from './heuristic-evaluation-website';
 import * as targets from './tap-target-size-guidelines';
 import * as wcag22 from './wcag-2-2-new-success-criteria';
 import * as zeeframes from './zeeframes-ux-audit-to-redesign';
+import * as bounce from './why-is-my-bounce-rate-high';
 
 /*
  * Articles kept one per file, each exporting its `post`. Listed newest first;
  * blog.ts puts them ahead of the older articles it holds itself.
  */
-const FILES: { post: Post }[] = [scoring, goals, manual, fullpage, clickable, zeeframes, heuristics, layoutshift, targets, contrast, wcag22];
+const FILES: { post: Post }[] = [bounce, scoring, goals, manual, fullpage, clickable, zeeframes, heuristics, layoutshift, targets, contrast, wcag22];
 
 export const NEW_POSTS: Post[] = FILES.map((f) => f.post);
