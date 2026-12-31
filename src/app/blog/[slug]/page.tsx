@@ -20,12 +20,15 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const post = (await allPosts()).find((p) => p.slug === slug);
   if (!post) return {};
   const title = post.seoTitle ?? `${post.title} | ProCurveUX`;
+  // The share picture: a JPG copy of the cover (public/blog/og), as some sites
+  // will not show WebP. An admin article draws its cover, so it has no picture.
+  const images = post.art ? undefined : [{ url: `/blog/og/${post.cover}.jpg`, width: 1586, height: 992, alt: post.title }];
   return {
     title,
     description: post.description,
     alternates: { canonical: `/blog/${post.slug}` },
-    openGraph: { title, description: post.description, url: `/blog/${post.slug}`, type: 'article', publishedTime: post.date, siteName: 'ProCurveUX' },
-    twitter: { card: 'summary_large_image', title, description: post.description },
+    openGraph: { title, description: post.description, url: `/blog/${post.slug}`, type: 'article', publishedTime: post.date, siteName: 'ProCurveUX', images },
+    twitter: { card: 'summary_large_image', title, description: post.description, images },
   };
 }
 
