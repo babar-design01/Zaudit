@@ -23,6 +23,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${SITE}/ux-laws`, changeFrequency: 'monthly', priority: 0.7 },
     { url: `${SITE}/accessibility-checklist`, changeFrequency: 'monthly', priority: 0.7 },
     { url: `${SITE}/ux-audit-template`, changeFrequency: 'monthly', priority: 0.7 },
+    { url: `${SITE}/compare/lighthouse`, changeFrequency: 'monthly', priority: 0.7 },
     { url: `${SITE}/changelog`, changeFrequency: 'weekly', priority: 0.4 },
     { url: `${SITE}/privacy`, changeFrequency: 'yearly', priority: 0.3 },
     { url: `${SITE}/terms`, changeFrequency: 'yearly', priority: 0.3 },

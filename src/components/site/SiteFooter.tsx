@@ -20,6 +20,7 @@ export const FOOTER_COLUMNS = [
       { label: 'UX laws explained', href: '/ux-laws' },
       { label: 'Accessibility checklist', href: '/accessibility-checklist' },
       { label: 'UX audit template', href: '/ux-audit-template' },
+      { label: 'ProCurveUX vs Lighthouse', href: '/compare/lighthouse' },
       { label: 'Help centre', href: '/help' },
     ],
   },
