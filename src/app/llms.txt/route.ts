@@ -39,6 +39,7 @@ Since November 2026, procurveux.com is the home of the ProCurveUX audit tool. It
 - [Home](${SITE}/): run a free audit
 - [About](${SITE}/about): how an audit works and what it checks
 - [Sample report](${SITE}/report/sample): a real audit, start to finish
+- [For agencies](${SITE}/for-agencies): audit a prospect's site before the first call; Pro and Agency plans
 - [Help centre](${SITE}/help): questions on audits, reports, plans and data
 - [UX laws explained](${SITE}/ux-laws)
 - [WCAG 2.2 accessibility checklist](${SITE}/accessibility-checklist)

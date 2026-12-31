@@ -10,6 +10,7 @@ export const FOOTER_COLUMNS = [
       { label: 'How it works', href: '/#how' },
       { label: 'Pricing', href: '/#plans' },
       { label: 'Sample report', href: '/report/sample' },
+      { label: 'For agencies', href: '/for-agencies' },
       { label: 'Changelog', href: '/changelog' },
     ],
   },
