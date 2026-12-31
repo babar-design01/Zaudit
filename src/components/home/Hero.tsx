@@ -26,11 +26,11 @@ export function Hero({ onRunAudit, url, setUrl }: { onRunAudit: () => void; url:
 
           <h1 style={{ margin: "0", maxWidth: "1120px", font: "500 clamp(46px, 4.8vw, 70px)/1.04 var(--font-sans)", letterSpacing: "-0.035em", textWrap: "pretty" }}>
             {/* One sentence per line where it fits, so the break never falls mid-sentence. */}
-            <span data-hero-line style={{ display: "block" }}>Every experience leaves clues.</span>{" "}
-            <span data-hero-line style={{ display: "block" }}>We read them all.</span>
+            <span data-hero-line style={{ display: "block" }}>Find out why visitors don’t convert,</span>{" "}
+            <span data-hero-line style={{ display: "block" }}>and what to fix first.</span>
           </h1>
 
-          <p style={{ margin: "0", maxWidth: "560px", font: "400 17px/29px var(--font-sans)", color: "var(--ink-muted)", textWrap: "pretty" }}>Paste a URL. We test your site against 100+ UX, design and accessibility criteria and rank what's costing you conversions.</p>
+          <p style={{ margin: "0", maxWidth: "560px", font: "400 17px/29px var(--font-sans)", color: "var(--ink-muted)", textWrap: "pretty" }}>Paste a URL. In 60 seconds you get a UX audit that shows the rule behind every finding.</p>
       
           <div style={{ marginTop: "20px", width: "100%", maxWidth: "620px", display: "flex", flexDirection: "column", alignItems: "center", gap: "12px" }}>
             <label htmlFor="hero-url" style={{ position: "absolute", width: "1px", height: "1px", overflow: "hidden", clipPath: "inset(50%)", whiteSpace: "nowrap" }}>Enter your website URL</label>
