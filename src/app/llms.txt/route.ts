@@ -44,6 +44,7 @@ Since November 2026, procurveux.com is the home of the ProCurveUX audit tool. It
 - [WCAG 2.2 accessibility checklist](${SITE}/accessibility-checklist)
 - [UX audit template](${SITE}/ux-audit-template)
 - [ProCurveUX vs Lighthouse](${SITE}/compare/lighthouse): what each one covers, and when to use both
+- [ProCurveUX vs Microsoft Clarity](${SITE}/compare/clarity): a UX audit next to session recordings
 - [Changelog](${SITE}/changelog)
 - [Privacy policy](${SITE}/privacy) and [Terms of service](${SITE}/terms)
 

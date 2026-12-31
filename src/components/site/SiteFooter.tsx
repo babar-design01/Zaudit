@@ -21,6 +21,7 @@ export const FOOTER_COLUMNS = [
       { label: 'Accessibility checklist', href: '/accessibility-checklist' },
       { label: 'UX audit template', href: '/ux-audit-template' },
       { label: 'ProCurveUX vs Lighthouse', href: '/compare/lighthouse' },
+      { label: 'ProCurveUX vs Clarity', href: '/compare/clarity' },
       { label: 'Help centre', href: '/help' },
     ],
   },
