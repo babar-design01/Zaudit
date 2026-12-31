@@ -73,7 +73,7 @@ export type Source = { title: string; publisher: string; url: string; note?: str
 
 export type Cover =
   | 'coverage' | 'browser' | 'conversion' | 'lawsuits' | 'wcag22' | 'contrast' | 'targets' | 'layoutshift' | 'heuristics' | 'zeeframes'
-  | 'scoring' | 'goals' | 'manual' | 'fullpage' | 'keyboard';
+  | 'scoring' | 'goals' | 'manual' | 'fullpage' | 'keyboard' | 'bounce';
 
 /** A headline figure as a few labelled bars, drawn by components/blog/BlogCover. */
 export type CoverBars = { title: string; chip: string; rows: { label: string; value: string; share: number; strong?: boolean }[] };

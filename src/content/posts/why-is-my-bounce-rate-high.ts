@@ -20,7 +20,7 @@ export const post: Post = {
   category: 'Conversion',
   tags: ['Bounce rate', 'Conversion', 'GA4'],
   author: 'muhammad-babar',
-  cover: 'conversion',
+  cover: 'bounce',
   body: [
     {
       type: 'answer',

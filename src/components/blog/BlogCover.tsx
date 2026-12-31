@@ -27,6 +27,7 @@ const LAYOUTS: Record<Cover, [string, string, string, string]> = {
   manual: ['left:26%;top:-42%', 'right:-18%;top:-16%', 'left:-12%;bottom:-28%', 'right:22%;bottom:-40%'],
   fullpage: ['right:-8%;top:-36%', 'left:-16%;top:-18%', 'right:26%;bottom:-42%', 'left:6%;bottom:-32%'],
   keyboard: ['left:-14%;top:-20%', 'right:16%;top:-42%', 'right:-10%;bottom:-30%', 'left:22%;bottom:-36%'],
+  bounce: ['right:20%;top:-40%', 'left:-16%;top:-12%', 'right:-14%;bottom:-26%', 'left:10%;bottom:-40%'],
 };
 
 const toStyle = (s: string): CSSProperties =>
