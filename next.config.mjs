@@ -16,6 +16,8 @@ const nextConfig = {
     // The weekly audits: the schedule's own route, and the admin's "Audit now".
     '/api/cron/weekly/site': BROWSER,
     '/admin/weekly/run': BROWSER,
+    // The free contrast checker's "check a website".
+    '/api/tools/contrast': BROWSER,
   },
 };
 

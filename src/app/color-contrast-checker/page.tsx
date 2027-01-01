@@ -11,7 +11,7 @@ import { SITE, pageMetadata } from '@/lib/page-meta';
 
 const TITLE = 'Free color contrast checker (WCAG AA and AAA) | ProCurveUX';
 const DESCRIPTION =
-  'Check the contrast ratio of any text and background colour against WCAG 2.2 AA and AAA, see a live preview, and get the nearest colour that passes. Free, no sign-up.';
+  'Check any two colours against WCAG 2.2 AA and AAA, or enter a page address to find every piece of text on it that fails, with the nearest colour that passes. Free, no sign-up.';
 
 export const metadata = pageMetadata({ title: TITLE, description: DESCRIPTION, path: '/color-contrast-checker' });
 
@@ -38,7 +38,7 @@ export default function ColorContrastCheckerPage() {
         <PageHero
           label="Free tools · Contrast"
           title="Color contrast checker"
-          intro="Check the contrast ratio of a text colour on a background colour, against WCAG AA and AAA."
+          intro="Check two colours against WCAG AA and AAA, or enter a page address and we will find every piece of text on it that fails."
           trail={[{ name: 'Color contrast checker', path: '/color-contrast-checker' }]}
         />
 
@@ -63,6 +63,11 @@ export default function ColorContrastCheckerPage() {
             </p>
             <p style={p}>
               <strong style={{ color: 'var(--ink)' }}>Level AAA</strong> asks for at least 7:1 for normal text and 4.5:1 for large text.
+            </p>
+            <p style={p}>
+              <strong style={{ color: 'var(--ink)' }}>A whole page</strong> loads your page in a real browser, the way the ProCurveUX audit does, and measures every piece of text
+              against its actual background. Failures are grouped by colour pair, so one change to your stylesheet can fix many of them. Text on images or gradients can&apos;t be measured
+              this way and is counted separately.
             </p>
             <p style={p}>
               When a pair fails, the checker suggests the nearest text colour that passes: the same hue, only lighter or darker. For more on the rules and common fixes, read{' '}
