@@ -19,6 +19,7 @@ export const FOOTER_COLUMNS = [
     links: [
       { label: 'Blog', href: '/blog' },
       { label: 'UX laws explained', href: '/ux-laws' },
+      { label: 'Color contrast checker', href: '/color-contrast-checker' },
       { label: 'Accessibility checklist', href: '/accessibility-checklist' },
       { label: 'UX audit template', href: '/ux-audit-template' },
       { label: 'ProCurveUX vs Lighthouse', href: '/compare/lighthouse' },

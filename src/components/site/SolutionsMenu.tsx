@@ -5,8 +5,9 @@ import { usePathname } from 'next/navigation';
 import { color, radius, t } from '@/design/tokens';
 
 /*
- * Every free thing on the site, in one place. Only pages that are live: the
- * Chrome extension and the Figma plugin join when they are in their stores.
+ * The free supporting tools, guides and comparisons around the audit. The
+ * audit itself is not listed here: it has the button beside the menu. Only
+ * pages that are live go in.
  * scripts/site-checks.ts checks each href has a page.
  */
 type Item = { label: string; href: string; note: string; icon: keyof typeof ICONS };
@@ -15,9 +16,7 @@ export const SOLUTION_GROUPS: { heading: string; items: Item[] }[] = [
   {
     heading: 'Free tools',
     items: [
-      { label: 'Free UX audit', href: '/?audit=1', note: 'Check any page in about a minute', icon: 'audit' },
-      { label: 'Sample report', href: '/report/sample', note: 'See what an audit finds', icon: 'report' },
-      { label: 'UX audit template', href: '/ux-audit-template', note: 'A printable checklist for one page', icon: 'template' },
+      { label: 'Color contrast checker', href: '/color-contrast-checker', note: 'Test text and background colours against WCAG', icon: 'contrast' },
     ],
   },
   {
@@ -25,6 +24,7 @@ export const SOLUTION_GROUPS: { heading: string; items: Item[] }[] = [
     items: [
       { label: 'Accessibility checklist', href: '/accessibility-checklist', note: 'WCAG 2.2 AA in plain words', icon: 'access' },
       { label: 'UX laws explained', href: '/ux-laws', note: '10 principles behind usable sites', icon: 'laws' },
+      { label: 'UX audit template', href: '/ux-audit-template', note: 'A printable checklist for one page', icon: 'template' },
     ],
   },
   {
@@ -39,16 +39,10 @@ export const SOLUTION_GROUPS: { heading: string; items: Item[] }[] = [
 const AGENCIES = { label: 'For agencies', href: '/for-agencies', note: 'Audit a prospect’s site before the first call' };
 
 const ICONS = {
-  audit: (
+  contrast: (
     <>
-      <circle cx="11" cy="11" r="6.5" />
-      <path d="m20 20-4.2-4.2" />
-    </>
-  ),
-  report: (
-    <>
-      <path d="M6 3h9l4 4v14H6z" />
-      <path d="M9.5 12h6M9.5 15.5h6M9.5 8.5h3" />
+      <circle cx="12" cy="12" r="8.5" />
+      <path d="M12 3.5v17a8.5 8.5 0 0 0 0-17z" fill="currentColor" stroke="none" />
     </>
   ),
   template: (
