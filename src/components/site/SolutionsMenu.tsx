@@ -17,6 +17,7 @@ export const SOLUTION_GROUPS: { heading: string; items: Item[] }[] = [
     heading: 'Free tools',
     items: [
       { label: 'Color contrast checker', href: '/color-contrast-checker', note: 'Test text and background colours against WCAG', icon: 'contrast' },
+      { label: 'Image color picker', href: '/image-color-picker', note: 'Pull a colour palette from any photo', icon: 'image' },
     ],
   },
   {
@@ -39,6 +40,13 @@ export const SOLUTION_GROUPS: { heading: string; items: Item[] }[] = [
 const AGENCIES = { label: 'For agencies', href: '/for-agencies', note: 'Audit a prospect’s site before the first call' };
 
 const ICONS = {
+  image: (
+    <>
+      <rect x="3.5" y="4.5" width="17" height="15" rx="1.5" />
+      <circle cx="9" cy="9.5" r="1.6" />
+      <path d="m4 17 4.5-4.5 3.5 3.5 3-3 5 5" />
+    </>
+  ),
   contrast: (
     <>
       <circle cx="12" cy="12" r="8.5" />

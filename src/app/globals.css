@@ -214,6 +214,20 @@ html {
   }
 }
 
+/* Image colour picker: palette on the left, the wider image on the right. */
+[data-picker-grid] {
+  grid-template-columns: minmax(300px, 2fr) minmax(0, 3fr);
+}
+@media (max-width: 900px) {
+  [data-picker-grid] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  /* On a phone the image comes first, so the circles are in view. */
+  [data-picker-grid] > :last-child {
+    order: -1;
+  }
+}
+
 /* The logo: the icon at the top, the text once scrolled, cross-fading. */
 .site-nav [data-logo-part] {
   transition: opacity 0.25s ease, transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
