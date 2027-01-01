@@ -293,4 +293,12 @@ export function focusHero() {
   if (!el) return;
   window.scrollTo({ top: 0, behavior: 'smooth' });
   setTimeout(() => el.focus(), 320);
+  // At the top of the page a focused field alone looks like nothing happened:
+  // ring the box, give it a nudge and say what it needs. Typing clears it.
+  const frame = el.closest('[data-urlframe]');
+  if (frame) {
+    frame.removeAttribute('data-nudge');
+    void (frame as HTMLElement).offsetWidth; // restart the nudge on a second click
+    frame.setAttribute('data-nudge', '');
+  }
 }

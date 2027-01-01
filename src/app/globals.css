@@ -189,6 +189,31 @@ html {
   }
 }
 
+/* "Run free audit" with no address yet: the hero box rings, nudges, and asks. */
+#hero-url-hint {
+  display: none;
+}
+[data-urlframe][data-nudge] + #hero-url-hint {
+  display: block;
+}
+[data-urlframe][data-nudge] {
+  outline: 4px solid rgba(20, 110, 245, 0.28);
+  outline-offset: 4px;
+  transition: outline-color 0.2s ease;
+}
+[data-urlframe][data-nudge] > div {
+  animation: url-nudge 0.5s ease 0.35s;
+}
+@keyframes url-nudge {
+  20%, 60% { transform: translateX(-6px); }
+  40%, 80% { transform: translateX(6px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-urlframe][data-nudge] > div {
+    animation: none;
+  }
+}
+
 /* The logo: the icon at the top, the text once scrolled, cross-fading. */
 .site-nav [data-logo-part] {
   transition: opacity 0.25s ease, transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);

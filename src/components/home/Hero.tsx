@@ -39,11 +39,13 @@ export function Hero({ onRunAudit, url, setUrl }: { onRunAudit: () => void; url:
             <div data-urlframe="" style={{ width: "100%", padding: "2px", borderRadius: "2px", background: "linear-gradient(100deg, var(--blue), #5C7CFF 55%, #9E5CFF)", boxShadow: "0 10px 30px rgba(20, 40, 90, 0.1)" }}>
               <div style={{ display: "flex", alignItems: "center", gap: "8px", background: "#FFFFFF", borderRadius: "0", padding: "8px 8px 8px 22px" }}>
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#6B7280" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M3 12h18"></path><path d="M12 3a15 15 0 0 1 0 18a15 15 0 0 1 0-18"></path></svg>
-                <input id="hero-url" type="text" inputMode="url" autoComplete="url" placeholder="https://yourwebsite.com" value={url} onChange={(e) => setUrl(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") onRunAudit(); }} style={{ flexGrow: "1", minWidth: "0", border: "none", outline: "none", background: "transparent", color: "var(--ink)", font: "400 16px/24px var(--font-sans)" }} />
+                <input id="hero-url" type="text" inputMode="url" autoComplete="url" placeholder="https://yourwebsite.com" value={url} onChange={(e) => { setUrl(e.target.value); e.currentTarget.closest('[data-urlframe]')?.removeAttribute('data-nudge'); }} onKeyDown={(e) => { if (e.key === "Enter") onRunAudit(); }} style={{ flexGrow: "1", minWidth: "0", border: "none", outline: "none", background: "transparent", color: "var(--ink)", font: "400 16px/24px var(--font-sans)" }} />
                 <a href="/?audit=1" onClick={run} data-cta="primary" style={{ display: "inline-flex", alignItems: "center", cursor: "pointer", whiteSpace: "nowrap", justifyContent: "center", background: "var(--ink)", color: "#FFFFFF", font: "600 14px/20px var(--font-sans)", letterSpacing: "0.1em", textTransform: "uppercase", padding: "16px 24px", borderRadius: "2px" }}>Analyze my website</a>
               </div>
             </div>
       
+            {/* Shown by CSS when a "Run free audit" button lands here with the box empty. */}
+            <p id="hero-url-hint" role="status" style={{ margin: "0", font: "600 14px/20px var(--font-sans)", color: "var(--accent-fg)" }}>Paste your website address above to start the audit.</p>
             <p style={{ margin: "0", font: "400 13px/18px var(--font-sans)", color: "var(--ink-muted)" }}>Free first audit. Just your email. No card, no install.</p>
           </div>
         </div>
