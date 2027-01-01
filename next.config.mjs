@@ -18,6 +18,7 @@ const nextConfig = {
     '/admin/weekly/run': BROWSER,
     // The free contrast checker's "check a website".
     '/api/tools/contrast': BROWSER,
+    '/api/tools/palette': BROWSER,
   },
 };
 

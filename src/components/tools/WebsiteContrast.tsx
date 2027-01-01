@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import type { ContrastScan } from '@/lib/tools/contrast-scan';
 
 /*
@@ -10,8 +10,12 @@ import type { ContrastScan } from '@/lib/tools/contrast-scan';
  * the full audit for the other checks.
  */
 
-export function WebsiteContrast({ onOpenPair }: { onOpenPair: (fg: string, bg: string) => void }) {
-  const [url, setUrl] = useState('');
+export function WebsiteContrast({ onOpenPair, initialUrl = '' }: { onOpenPair: (fg: string, bg: string) => void; initialUrl?: string }) {
+  const [url, setUrl] = useState(initialUrl);
+  // Filled in from a link after mount; the visitor still presses the button, so a link alone never runs a check.
+  useEffect(() => {
+    if (initialUrl) setUrl(initialUrl);
+  }, [initialUrl]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [scan, setScan] = useState<ContrastScan | null>(null);

@@ -1,7 +1,8 @@
 import { createRequire } from 'node:module';
-import { browser, gotoLoader, newContext } from '@/lib/audit/browser';
 import { parseColor, rgbToHex, suggestColor } from '@/lib/audit/color';
-import { assertPublicUrl } from '@/lib/audit/net';
+import { ScanError, withPage } from '@/lib/tools/open-page';
+
+export { ScanError };
 
 /*
  * The "check a website" half of the free contrast checker. Loads one page in the
@@ -72,49 +73,8 @@ async function runContrast(): Promise<RawScan> {
   return { violations: (v?.nodes ?? []).map(pick), passes: p?.nodes.length ?? 0, incomplete: i?.nodes.length ?? 0 };
 }
 
-export class ScanError extends Error {}
-
 export async function scanContrast(raw: string): Promise<ContrastScan> {
-  const url = (await assertPublicUrl(raw)).toString();
-  const b = await browser();
-  if (!b) throw new ScanError('The page could not be opened right now. Please try again in a minute.');
-  const context = await newContext(b);
-  try {
-    const page = await context.newPage();
-    page.setDefaultTimeout(25_000);
-    await page.addInitScript({ content: 'window.__name = (f) => f;' });
-    const status = await gotoLoader(url)(page);
-    if (status === 401 || status === 403 || status === 429) {
-      throw new ScanError(`This site turned our visit away (${status}). Some sites block automated checks; try another page or site.`);
-    }
-    if (status && status >= 400) throw new ScanError(`The page answered with an error (${status}). Check the address and try again.`);
-    await page.waitForLoadState('networkidle', { timeout: 4_000 }).catch(() => {});
-    // Scroll through once so lazy content is there, as the audit does, then back up.
-    await page.evaluate(async () => {
-      const step = window.innerHeight * 2;
-      for (let y = 0; y < document.body.scrollHeight && y < 12_000; y += step) {
-        window.scrollTo(0, y);
-        await new Promise((r) => setTimeout(r, 70));
-      }
-      window.scrollTo(0, 0);
-    });
-    // Scroll-driven animations would leave text below the fold at opacity 0.
-    await page.addStyleTag({ content: '*, *::before, *::after { animation-timeline: auto !important; }' }).catch(() => {});
-    await page.waitForTimeout(150);
-    // Fade-ins start from transparent; measure every piece of text at its last
-    // frame, as a visitor sees it once it has settled. Endless ones can't finish and are left.
-    await page
-      .evaluate(() => {
-        for (const an of document.getAnimations()) {
-          try {
-            an.finish();
-          } catch {
-            /* an endless animation */
-          }
-        }
-      })
-      .catch(() => {});
-    await page.waitForTimeout(100);
+  return withPage(raw, async (page, url) => {
     await page.addScriptTag({ content: axe() });
     const scan = await page.evaluate(runContrast);
 
@@ -153,7 +113,5 @@ export async function scanContrast(raw: string): Promise<ContrastScan> {
       unmeasured: scan.incomplete,
       pairs: [...groups.values()].sort((a, b) => b.count - a.count || a.ratio - b.ratio).slice(0, 30),
     };
-  } finally {
-    await context.close().catch(() => {});
-  }
+  });
 }

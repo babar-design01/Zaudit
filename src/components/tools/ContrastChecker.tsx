@@ -130,6 +130,7 @@ export function ContrastChecker() {
   const [fg, setFg] = useState(DEFAULT_FG);
   const [bg, setBg] = useState(DEFAULT_BG);
   const [mode, setMode] = useState<'colours' | 'page'>('colours');
+  const [pageUrl, setPageUrl] = useState('');
 
   // Read a shared link once, after hydration, so server and client render the same first frame.
   useEffect(() => {
@@ -137,6 +138,12 @@ export function ContrastChecker() {
     const b = fromUrl('bg');
     if (f) setFg(f);
     if (b) setBg(b);
+    // ?page= comes from the other tools: open "A whole page" with the address filled in.
+    const page = new URLSearchParams(window.location.search).get('page');
+    if (page) {
+      setPageUrl(page.slice(0, 2000));
+      setMode('page');
+    }
   }, []);
 
   useEffect(() => {
@@ -209,6 +216,7 @@ export function ContrastChecker() {
 
       <div role="tabpanel" id="panel-page" aria-labelledby="tab-page" hidden={mode !== 'page'}>
         <WebsiteContrast
+          initialUrl={pageUrl}
           onOpenPair={(f, b) => {
             setFg(f);
             setBg(b);

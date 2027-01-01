@@ -5,13 +5,14 @@ import { ImageColorPicker } from '@/components/tools/ImageColorPicker';
 import { SITE, pageMetadata } from '@/lib/page-meta';
 
 /*
- * `/image-color-picker`: a free supporting tool. Upload, drop or paste an image
- * and get a palette of its main colours, each tied to a point you can drag.
+ * `/image-color-picker`: a free supporting tool. Upload, drop or paste an image,
+ * or enter a website address, and get a palette, each colour tied to a point you
+ * can drag, with the contrast of every pair for text underneath.
  */
 
-const TITLE = 'Free image color picker: get a palette from any photo | ProCurveUX';
+const TITLE = 'Free image color picker: get a palette from any photo or website | ProCurveUX';
 const DESCRIPTION =
-  'Upload a photo and get its main colours as a palette of hex codes. Drag the pickers to choose your own, copy the codes or CSS, and check their contrast. Free, runs in your browser.';
+  'Get a palette of hex codes from any photo or website. See which colour pairs are readable as text, drag the pickers to choose your own, and copy the codes or CSS. Free.';
 
 export const metadata = pageMetadata({ title: TITLE, description: DESCRIPTION, path: '/image-color-picker' });
 
@@ -38,7 +39,7 @@ export default function ImageColorPickerPage() {
         <PageHero
           label="Free tools · Colour"
           title="Image color picker"
-          intro="Get a colour palette from any photo. Upload an image, then drag the circles to pick the colours you want."
+          intro="Get a colour palette from any photo or website, and see which pairs you can use for text. Drag the circles to pick the colours you want."
           trail={[{ name: 'Image color picker', path: '/image-color-picker' }]}
         />
 
@@ -58,14 +59,24 @@ export default function ImageColorPickerPage() {
               spot it came from. Drag a circle, or focus it and use the arrow keys, to take the colour from somewhere else.
             </p>
             <p style={p}>
-              Use the plus and minus buttons for between 3 and 10 colours. Copy the codes as a list or as CSS custom properties, ready to paste into a stylesheet.
+              Enter a website address instead and we open the page in a browser and read the colours its styles paint at the top: backgrounds, text, borders and icons, most
+              used first, each labelled with what it is used for. You get a picture of that part of the page too, so you can drag a circle onto a photo or gradient for
+              colours the styles do not hold.
             </p>
             <p style={p}>
-              Your image is read in your browser and is never uploaded. Before you use a palette for text, check each pair in the{' '}
+              Under the palette, every colour is tried as text on every other. A pair needs a contrast of 4.5:1 for body text and 3:1 for large text to pass WCAG AA. Select
+              any pair to fine-tune it in the{' '}
               <a href="/color-contrast-checker" style={textLink}>
                 color contrast checker
               </a>
-              : colours that look good together often fail WCAG contrast.
+              .
+            </p>
+            <p style={p}>
+              Use the plus and minus buttons for between 3 and 10 colours. Copy the codes as a list or as CSS custom properties, ready to paste into a stylesheet.
+            </p>
+            <p style={p}>
+              An uploaded image is read in your browser and is never sent anywhere. Colours that look good together often fail contrast, which is why the pairs are
+              checked for you.
             </p>
           </div>
         </section>
