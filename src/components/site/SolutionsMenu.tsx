@@ -94,7 +94,7 @@ function Icon({ name }: { name: keyof typeof ICONS }) {
 }
 
 /**
- * "Solutions" in the nav: a button that opens a wide panel of every free tool,
+ * "Tools" in the nav: a button that opens a wide panel of every free tool,
  * guide and comparison. On a wide screen it opens on hover or click and closes
  * on Escape, a click outside, or focus leaving it. Inside the phone menu the
  * same panel opens in place, one column.
@@ -190,7 +190,7 @@ export function SolutionsMenu() {
           whiteSpace: 'nowrap',
         }}
       >
-        Solutions
+        Tools
         <svg
           width="12"
           height="12"
