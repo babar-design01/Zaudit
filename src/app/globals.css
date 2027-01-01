@@ -123,6 +123,72 @@ html {
   }
 }
 
+/* Solutions: a wide panel of the free tools, hung under the whole nav bar. */
+[data-solutions-panel]:not([hidden]) {
+  position: absolute;
+  top: calc(100% + 1px);
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(880px, calc(100vw - 32px));
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 24px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  box-shadow: var(--shadow-raise);
+  animation: solutions-in 0.18s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+@keyframes solutions-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -6px);
+  }
+}
+[data-solutions-grid] {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px;
+}
+[data-solutions-item] {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 10px;
+  border-radius: 8px;
+  text-decoration: none;
+  transition: background-color 0.15s ease;
+}
+[data-solutions-item]:hover,
+[data-solutions-item]:focus-visible,
+[data-solutions-item][aria-current='page'] {
+  background: var(--bg-subtle);
+}
+[data-solutions-foot] {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  padding: 14px 16px;
+  border-radius: 8px;
+  background: var(--bg-subtle);
+  text-decoration: none;
+  transition: background-color 0.15s ease;
+}
+[data-solutions-foot]:hover,
+[data-solutions-foot]:focus-visible {
+  background: var(--blue-tint);
+}
+[data-solutions-trigger]:hover {
+  color: var(--ink) !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-solutions-panel]:not([hidden]) {
+    animation: none;
+  }
+}
+
 /* The logo: the icon at the top, the text once scrolled, cross-fading. */
 .site-nav [data-logo-part] {
   transition: opacity 0.25s ease, transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
@@ -369,9 +435,32 @@ main section,
     background: var(--surface);
     border-bottom: 1px solid var(--border);
     box-shadow: var(--shadow-raise);
+    /* With Solutions open the list is taller than a phone: it scrolls on its own. */
+    max-height: calc(100dvh - 72px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
   }
   [data-nav-links][data-open] a {
     padding: 12px !important;
+  }
+  /* In the phone menu, Solutions opens in place as one column. */
+  [data-nav-links][data-open] [data-solutions-trigger] {
+    width: 100%;
+    justify-content: space-between;
+    padding: 12px !important;
+  }
+  [data-nav-links][data-open] [data-solutions-panel]:not([hidden]) {
+    position: static;
+    transform: none;
+    width: auto;
+    padding: 4px 0 8px;
+    border: none;
+    box-shadow: none;
+    animation: none;
+  }
+  [data-nav-links][data-open] [data-solutions-grid] {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
   }
 
   /* Every card row becomes one column. (Not the label · text · mark rows drawn

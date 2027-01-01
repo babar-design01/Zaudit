@@ -18,7 +18,7 @@ const check = (ok: boolean, what: string) => {
 /* ------------------------------------------------- 1. nav and footer links */
 
 const APP = join(__dirname, '..', 'src', 'app');
-const SOURCES = ['src/components/site/SiteNav.tsx', 'src/components/site/SiteFooter.tsx'];
+const SOURCES = ['src/components/site/SiteNav.tsx', 'src/components/site/SolutionsMenu.tsx', 'src/components/site/SiteFooter.tsx'];
 
 for (const file of SOURCES) {
   const src = readFileSync(join(__dirname, '..', file), 'utf8');

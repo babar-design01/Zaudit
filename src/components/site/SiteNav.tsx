@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { Button, ButtonLink } from '@/components/ui';
 import { color, layout, radius, t } from '@/design/tokens';
 import { Logo } from './Logo';
+import { SolutionsMenu } from './SolutionsMenu';
 
 /** Who is signed in and what they have left, when accounts are switched on. */
 export type Account = { email: string | null; credits: number } | null;
@@ -127,6 +128,8 @@ export function SiteNav({
           onClick={() => setOpen(false)}
           style={{ display: 'flex', alignItems: 'center', gap: 4, marginLeft: 'auto', marginRight: 16 }}
         >
+          <SolutionsMenu />
+
           {NAV_LINKS.map((l) => {
             const here = 'id' in l && l.id === current;
             return (
